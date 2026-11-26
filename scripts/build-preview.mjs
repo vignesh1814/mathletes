@@ -14,7 +14,7 @@ mkdirSync(path.join(out, "hero"), { recursive: true });
 const js = await build({
   entryPoints: ["scripts/preview/entry.tsx"],
   bundle: true,
-  minify: true,
+  minify: process.env.PREVIEW_DEBUG ? false : true,
   write: false,
   format: "iife",
   jsx: "automatic",
@@ -23,6 +23,7 @@ const js = await build({
     "next/link": "./scripts/preview/link.ts",
     "next/image": "./scripts/preview/image.ts",
     "next/dynamic": "./scripts/preview/dynamic.ts",
+    "next/navigation": "./scripts/preview/navigation.ts",
     "@": "./src",
   },
   define: {

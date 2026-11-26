@@ -1,10 +1,32 @@
 // Minimal stand-ins for next/* modules so the landing page can be bundled
 // into a single static HTML file for sharing previews.
-import { lazy, Suspense, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
+
+// internal routes become hash routes: "/events" -> "#events", "/" -> "#home"
+function toHash(href: string) {
+  if (!href.startsWith("/")) return href;
+  const [path, frag] = href.slice(1).split("#");
+  return frag && !path ? `#${frag}` : `#${path || "home"}`;
+}
+
+export function usePathname() {
+  const [path, setPath] = useState(() => currentPath());
+  useEffect(() => {
+    const on = () => setPath(currentPath());
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return path;
+}
+
+export function currentPath() {
+  const h = typeof location === "undefined" ? "" : location.hash.slice(1);
+  return !h || h === "home" ? "/" : `/${h}`;
+}
 
 export function Link({ href, children, ...rest }: { href: string; children: React.ReactNode } & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
-    <a href={href} {...rest}>
+    <a href={toHash(href)} {...rest}>
       {children}
     </a>
   );

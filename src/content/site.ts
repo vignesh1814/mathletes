@@ -1,0 +1,151 @@
+// Site content. Everything the pages show comes from here so real club data can
+// replace it without touching components.
+//
+// `source` marks facts taken from public pages (URL kept for checking).
+// `sample: true` marks demo entries made up for the prototype. Pages label them
+// "Sample" and they must be replaced before launch.
+
+export type Sourced = { source?: string };
+export type Sample = { sample?: boolean };
+
+export const college = {
+  name: "Vallurupalli Nageswara Rao Vignana Jyothi Institute of Engineering and Technology",
+  short: "VNRVJIET",
+  city: "Bachupally, Hyderabad",
+  affiliation: "Autonomous, affiliated to JNTU Hyderabad, approved by AICTE",
+  campus: "21-acre campus",
+  branches: [
+    "Artificial Intelligence and Data Science",
+    "Automobile Engineering",
+    "Civil Engineering",
+    "Computer Science and Business Systems",
+    "Computer Science and Engineering",
+    "CSE (AI and Machine Learning)",
+    "CSE (Cyber Security)",
+    "CSE (Data Science)",
+    "CSE (Internet of Things)",
+    "Electronics and Communication Engineering",
+    "Electrical and Electronics Engineering",
+    "Electronics and Instrumentation Engineering",
+    "Information Technology",
+    "Mechanical Engineering",
+  ],
+  source: "https://en.wikipedia.org/wiki/Vnrvjiet",
+} as const;
+
+export const club = {
+  name: "Mathletes",
+  tagline: "We learn MATLAB by using it.",
+  summary:
+    "Mathletes is the student club led by VNRVJIET's MATLAB Student Ambassador. We run hands-on sessions, help members finish MathWorks Onramps, build projects together and take part in MathWorks student competitions. Any branch, any year.",
+  ambassadorRole: {
+    text: "The MATLAB Student Ambassador is a paid MathWorks role for a bachelor's or master's student, about five hours a week, promoting MATLAB and Simulink on campus.",
+    source: "https://cse.noticebard.com/general/matlab-ambassador-at-vnr-vignan-jyothi/amp",
+  },
+  // TODO(owner): real contact details
+  email: null as string | null,
+  instagram: null as string | null,
+  linkedin: null as string | null,
+};
+
+export type Role = "core" | "member" | "alumni" | "admin";
+
+export type Person = Sample & {
+  name: string;
+  position: string;
+  team: "Leads" | "Technical" | "Events" | "Content and design" | "Outreach";
+  branch: string;
+  year: 1 | 2 | 3 | 4;
+  role: Role;
+  focus: string;
+};
+
+export const faculty: (Sample & { name: string; title: string; department: string }) | null = null; // TODO(owner)
+
+export const team: Person[] = [
+  { sample: true, name: "Sample Lead", position: "MATLAB Student Ambassador", team: "Leads", branch: "ECE", year: 3, role: "admin", focus: "Signal processing, Simulink" },
+  { sample: true, name: "Sample Co-lead", position: "Club co-lead", team: "Leads", branch: "EEE", year: 3, role: "core", focus: "Control systems" },
+  { sample: true, name: "Sample Member A", position: "Technical lead", team: "Technical", branch: "CSE (AI and ML)", year: 3, role: "core", focus: "Deep Learning Toolbox" },
+  { sample: true, name: "Sample Member B", position: "Workshop mentor", team: "Technical", branch: "Mechanical", year: 2, role: "core", focus: "Simscape, vehicle dynamics" },
+  { sample: true, name: "Sample Member C", position: "Events lead", team: "Events", branch: "IT", year: 3, role: "core", focus: "Contest logistics" },
+  { sample: true, name: "Sample Member D", position: "Content lead", team: "Content and design", branch: "CSE", year: 2, role: "core", focus: "Articles, figures" },
+  { sample: true, name: "Sample Member E", position: "Outreach lead", team: "Outreach", branch: "EIE", year: 2, role: "core", focus: "Department tie-ups" },
+];
+
+export type Project = Sample & {
+  slug: string;
+  title: string;
+  summary: string;
+  toolboxes: string[];
+  authors: string[];
+  year: number;
+};
+
+export const projects: Project[] = [
+  { sample: true, slug: "ecg-noise", title: "Cleaning ECG signals with adaptive filters", summary: "Removing 50 Hz mains hum and baseline wander from public ECG recordings, comparing an LMS filter against a notch-plus-highpass chain.", toolboxes: ["Signal Processing Toolbox", "DSP System Toolbox"], authors: ["Sample Member A"], year: 2026 },
+  { sample: true, slug: "minidrone-line", title: "Line-following minidrone in Simulink", summary: "A Simulink model that follows a track from the downward camera of a Parrot Mambo, built for the MathWorks Minidrone Competition format.", toolboxes: ["Simulink", "Aerospace Blockset", "Image Processing Toolbox"], authors: ["Sample Lead", "Sample Member B"], year: 2026 },
+  { sample: true, slug: "bus-load", title: "Predicting campus bus load", summary: "Regression on two semesters of ride counts by route and hour, to suggest which trips need a second bus.", toolboxes: ["Statistics and Machine Learning Toolbox"], authors: ["Sample Member C"], year: 2025 },
+  { sample: true, slug: "solar-mppt", title: "MPPT for a rooftop solar panel", summary: "Perturb-and-observe maximum power point tracking modelled in Simscape Electrical and checked against measured panel data.", toolboxes: ["Simscape Electrical", "Simulink"], authors: ["Sample Co-lead"], year: 2025 },
+];
+
+export type ClubEvent = Sample & Sourced & {
+  slug: string;
+  title: string;
+  date: string; // ISO
+  time?: string;
+  venue: string;
+  kind: "Workshop" | "Talk" | "Contest" | "Social";
+  summary: string;
+  external?: boolean; // run by another body, listed for members
+};
+
+export const events: ClubEvent[] = [
+  {
+    slug: "matlab-toolboxes-2023",
+    title: "Exploring MATLAB and its toolboxes for research and academics",
+    date: "2023-10-17",
+    time: "2:00 to 5:00 PM",
+    venue: "IoT Lab, P-202, PG Block",
+    kind: "Talk",
+    summary:
+      "Session by Ramana Anchuri, Education Technical Evangelist at MathWorks Hyderabad, organised by the IEEE VNRVJIET Student Branch and SPS chapter with the ECE department. Covered the campus-wide licence, MATLAB in teaching, and MathWorks Excellence in Innovation projects.",
+    source: "https://events.vtools.ieee.org/m/381362",
+  },
+  {
+    slug: "minidrone-india-2026",
+    title: "MathWorks Minidrone Competition, India 2026",
+    date: "2026-11-05",
+    venue: "MathWorks India, Bangalore",
+    kind: "Contest",
+    summary:
+      "Teams of 2 to 4 design a line-follower for a minidrone in Simulink. No entry fee and free MathWorks software. Applications closed 20 October; simulation submissions due 5 November 2026.",
+    external: true,
+    source: "https://uk.mathworks.com/academia/student-competitions/minidrones.html",
+  },
+  { sample: true, slug: "onramp-sprint", title: "Onramp sprint: MATLAB Onramp in one evening", date: "2026-12-10", time: "4:30 to 7:00 PM", venue: "Seminar hall, to be confirmed", kind: "Workshop", summary: "Bring a laptop. We work through MATLAB Onramp together and help anyone who gets stuck. You leave with the completion certificate." },
+  { sample: true, slug: "simulink-basics", title: "Simulink from zero: modelling a DC motor", date: "2027-01-08", time: "4:30 to 6:30 PM", venue: "EEE lab, to be confirmed", kind: "Workshop", summary: "Build a DC motor model block by block, tune a PI speed controller, and compare the response with the textbook result." },
+];
+
+export type Resource = Sourced & {
+  title: string;
+  kind: "Onramp" | "Course" | "Community" | "Competition" | "Access";
+  blurb: string;
+  href: string;
+  free: boolean;
+};
+
+export const resources: Resource[] = [
+  { title: "MATLAB Onramp", kind: "Onramp", blurb: "Get started quickly with the basics of MATLAB.", href: "https://www.mathworks.com/learn/tutorials/matlab-onramp.html", free: true, source: "https://au.mathworks.com/campaigns/offers/onramp-collection.html" },
+  { title: "Simulink Onramp", kind: "Onramp", blurb: "Get started quickly with the basics of Simulink.", href: "https://www.mathworks.com/learn/tutorials/simulink-onramp.html", free: true, source: "https://au.mathworks.com/campaigns/offers/onramp-collection.html" },
+  { title: "Machine Learning Onramp", kind: "Onramp", blurb: "Learn the basics of practical machine learning methods for classification problems.", href: "https://www.mathworks.com/learn/tutorials/machine-learning-onramp.html", free: true, source: "https://au.mathworks.com/campaigns/offers/onramp-collection.html" },
+  { title: "Deep Learning Onramp", kind: "Onramp", blurb: "Get started quickly using deep learning methods to perform image recognition.", href: "https://www.mathworks.com/learn/tutorials/deep-learning-onramp.html", free: true, source: "https://au.mathworks.com/campaigns/offers/onramp-collection.html" },
+  { title: "MATLAB Online", kind: "Access", blurb: "Run MATLAB in the browser. Sign in with your college email to use the campus licence where available.", href: "https://matlab.mathworks.com", free: true },
+  { title: "MATLAB Central", kind: "Community", blurb: "Answers, File Exchange and Cody coding problems from the MATLAB community.", href: "https://www.mathworks.com/matlabcentral/", free: true },
+  { title: "Minidrone Competitions", kind: "Competition", blurb: "Model, simulate and fly a line-following minidrone in Simulink. Teams of 2 to 4, no fees.", href: "https://www.mathworks.com/academia/student-competitions/minidrones.html", free: true, source: "https://uk.mathworks.com/academia/student-competitions/minidrones.html" },
+];
+
+export const joinSteps = [
+  { title: "Fill the form", text: "Name, branch, year and your college email. Nothing else is required." },
+  { title: "Finish MATLAB Onramp", text: "It is free and self-paced. Send the certificate link with your form or bring it to the first session." },
+  { title: "Come to a session", text: "Core members confirm you after your first session, and your profile goes live once you agree to show it." },
+];
