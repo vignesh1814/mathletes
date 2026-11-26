@@ -9,13 +9,20 @@ import { PARULA_256 } from "@/lib/parula";
 import { sampleHeight, type Heightmap } from "@/lib/heightmap";
 import { MAX_RIPPLES, fragmentShader, vertexShader } from "./shaders";
 
-const AMP = 0.95; // data units of the tallest point
-const BOX_TOP = 1.1; // z-axis limit
+// Proportions follow the MathWorks logo: 40*membrane(1,25) on a 50-unit grid
+// with DataAspectRatio [1 1 .9], so the peak stands ~0.89 of the width.
+const AMP = 1.7; // world height of z = 1
+const BOX_TOP = AMP * 1.1; // z-axis limit
 const TICKS = [-1, -0.5, 0, 0.5, 1];
 const Z_TICKS = [0, 0.5, 1];
 
+export type Look = "logo" | "surf";
+
 export type SceneOptions = {
   heightmap: Heightmap;
+  look: Look;
+  /** pointer activity over the plot */
+  onInteract?: (kind: "hover" | "tap") => void;
   /** 1 = full mesh, 2 = every other sample */
   stride: number;
   reducedMotion: boolean;
@@ -23,15 +30,18 @@ export type SceneOptions = {
   onReady?: () => void;
 };
 
-/** MATLAB's default view(3): az = -37.5, el = 30, mapped to three.js axes. */
-function defaultCamera(distance: number) {
-  const az = (-37.5 * Math.PI) / 180;
-  const el = (30 * Math.PI) / 180;
-  const xm = Math.sin(az) * Math.cos(el);
-  const ym = -Math.cos(az) * Math.cos(el);
-  const zm = Math.sin(el);
-  return new THREE.Vector3(xm, zm, -ym).multiplyScalar(distance);
+/**
+ * The logo's camera: CameraPosition - CameraTarget = [-171.5 -255.7 279.6] in data
+ * units (x, y on a 25-per-unit grid, z = 40 per unit of membrane height), mapped to
+ * three.js axes (x, z_matlab, -y_matlab).
+ */
+function logoCamera(distance: number) {
+  return new THREE.Vector3(-171.5 / 25, (279.6 / 40) * AMP, 255.7 / 25).normalize().multiplyScalar(distance);
 }
+
+/** The logo's two lights, mapped the same way. */
+const LAMP1_LOCAL = new THREE.Vector3((40 - 26) / 25, (20 / 40) * AMP, -(100 - 26) / 25);
+const LAMP2_DIR = new THREE.Vector3(0.5 / 25, (0.4 / 40) * AMP, 1 / 25).normalize();
 
 function makeHeightTexture(hm: Heightmap) {
   const data = new Uint16Array(hm.width * hm.height * 2);
@@ -69,7 +79,17 @@ function makeParulaTexture() {
 
 type Tip = { x: number; y: number; z: number; pos: THREE.Vector3 } | null;
 
-function Surface({ heightmap, stride, reducedMotion, onTip }: SceneOptions & { onTip: (t: Tip) => void }) {
+type LookRef = { current: number };
+
+function Surface({
+  heightmap,
+  stride,
+  reducedMotion,
+  look,
+  lookRef,
+  onTip,
+  onInteract,
+}: SceneOptions & { onTip: (t: Tip) => void; lookRef: LookRef }) {
   const segments = Math.max(16, Math.floor((heightmap.width - 1) / stride));
   const geometry = useMemo(() => {
     const g = new THREE.PlaneGeometry(2, 2, segments, segments);
@@ -85,6 +105,7 @@ function Surface({ heightmap, stride, reducedMotion, onTip }: SceneOptions & { o
       side: THREE.DoubleSide,
       uniforms: {
         uHeight: { value: makeHeightTexture(heightmap) },
+        uTexel: { value: new THREE.Vector2(2 / (heightmap.width - 1), 2 / (heightmap.height - 1)) },
         uParula: { value: makeParulaTexture() },
         uTime: { value: 0 },
         uAmp: { value: AMP },
@@ -93,7 +114,9 @@ function Surface({ heightmap, stride, reducedMotion, onTip }: SceneOptions & { o
         uZMin: { value: 0 },
         uZMax: { value: AMP },
         uLines: { value: 40 },
-        uLight: { value: new THREE.Vector3(-0.4, 1, 0.6) },
+        uLook: { value: 0 },
+        uLamp1: { value: new THREE.Vector3() },
+        uLamp2Dir: { value: LAMP2_DIR.clone() },
       },
     });
   }, [heightmap, reducedMotion]);
@@ -111,47 +134,85 @@ function Surface({ heightmap, stride, reducedMotion, onTip }: SceneOptions & { o
   const clock = useRef(0);
   const rippleIndex = useRef(0);
   const lastEmit = useRef({ x: 99, z: 99, t: -1 });
-
   const meshRef = useRef<THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const invalidate = useThree((st) => st.invalidate);
 
   useFrame((_, dt) => {
-    if (!reducedMotion) clock.current += Math.min(dt, 0.05);
-    if (meshRef.current) meshRef.current.material.uniforms.uTime.value = clock.current;
+    const step = Math.min(dt, 0.05);
+    if (!reducedMotion) clock.current += step;
+    const target = look === "surf" ? 1 : 0;
+    const k = reducedMotion ? 1 : 1 - Math.exp(-step * 3.2);
+    lookRef.current += (target - lookRef.current) * k;
+    if (Math.abs(target - lookRef.current) < 0.002) lookRef.current = target;
+    else invalidate();
+    const mesh = meshRef.current;
+    const group = groupRef.current;
+    if (!mesh || !group) return;
+    const u = mesh.material.uniforms;
+    u.uTime.value = clock.current;
+    u.uLook.value = lookRef.current;
+    (u.uLamp1.value as THREE.Vector3).copy(LAMP1_LOCAL).applyMatrix4(group.matrixWorld);
   });
 
   const local = useMemo(() => new THREE.Ray(), []);
   const inv = useMemo(() => new THREE.Matrix4(), []);
-  const groupRef = useRef<THREE.Group>(null);
+  const bounds = useMemo(
+    () => new THREE.Box3(new THREE.Vector3(-1, -0.05, -1), new THREE.Vector3(1, BOX_TOP + 0.3, 1)),
+    [],
+  );
 
-  // March the pointer ray through the height field to find the surface point.
+  // Find where the pointer ray first meets the height field, from any angle.
   function hit(e: ThreeEvent<PointerEvent>) {
     if (!groupRef.current) return null;
     inv.copy(groupRef.current.matrixWorld).invert();
     local.copy(e.ray).applyMatrix4(inv);
+    const entry = new THREE.Vector3();
+    let t0 = 0;
+    if (!bounds.containsPoint(local.origin)) {
+      if (!local.intersectBox(bounds, entry)) return null;
+      t0 = local.origin.distanceTo(entry);
+    }
     const p = new THREE.Vector3();
-    const t0 = local.distanceToPoint(new THREE.Vector3()) - 3;
-    for (let i = 0; i < 400; i++) {
-      const t = Math.max(0, t0) + i * 0.015;
+    const below = (t: number) => {
       local.at(t, p);
-      if (Math.abs(p.x) > 1.001 || Math.abs(p.z) > 1.001) continue;
       const h = sampleHeight(heightmap, (p.x + 1) / 2, (p.z + 1) / 2);
-      if (h >= 0 && p.y <= h * AMP) return { p, h };
+      return h >= 0 && p.y <= h * AMP ? h : -1;
+    };
+    const STEP = 0.006;
+    for (let t = t0; t < t0 + 4; t += STEP) {
+      local.at(t, p);
+      if (!bounds.containsPoint(p) && t > t0 + STEP) break;
+      if (below(t) >= 0) {
+        // refine between the last miss and this hit
+        let lo = t - STEP;
+        let hi = t;
+        for (let i = 0; i < 10; i++) {
+          const mid = (lo + hi) / 2;
+          if (below(mid) >= 0) hi = mid;
+          else lo = mid;
+        }
+        const h = below(hi);
+        local.at(hi, p);
+        return { p: p.clone(), h: Math.max(h, 0) };
+      }
     }
     return null;
   }
 
-  function onMove(e: ThreeEvent<PointerEvent>) {
+  function onMove(e: ThreeEvent<PointerEvent>, kind: "hover" | "tap") {
     const r = hit(e);
     if (!r) {
       onTip(null);
       return;
     }
-    onTip({ x: r.p.x, y: -r.p.z, z: r.h * AMP, pos: new THREE.Vector3(r.p.x, r.h * AMP, r.p.z) });
+    onInteract?.(kind);
+    onTip({ x: r.p.x, y: -r.p.z, z: r.h, pos: new THREE.Vector3(r.p.x, r.h * AMP, r.p.z) });
     if (reducedMotion) return;
     const now = clock.current;
     const last = lastEmit.current;
     const moved = Math.hypot(r.p.x - last.x, r.p.z - last.z);
-    if (moved > 0.18 || now - last.t > 0.6) {
+    if (moved > 0.18 || now - last.t > 0.6 || kind === "tap") {
       const mat = meshRef.current?.material;
       if (!mat) return;
       const slot = mat.uniforms.uRipples.value[rippleIndex.current % MAX_RIPPLES] as THREE.Vector4;
@@ -165,8 +226,13 @@ function Surface({ heightmap, stride, reducedMotion, onTip }: SceneOptions & { o
     <group ref={groupRef}>
       <mesh ref={meshRef} geometry={geometry} material={material} frustumCulled={false} />
       {/* invisible hit volume for pointer events */}
-      <mesh position={[0, BOX_TOP / 2, 0]} onPointerMove={onMove} onPointerLeave={() => onTip(null)} onPointerDown={onMove}>
-        <boxGeometry args={[2, BOX_TOP, 2]} />
+      <mesh
+        position={[0, (BOX_TOP + 0.25) / 2, 0]}
+        onPointerMove={(e) => onMove(e, "hover")}
+        onPointerDown={(e) => onMove(e, "tap")}
+        onPointerLeave={() => onTip(null)}
+      >
+        <boxGeometry args={[2.02, BOX_TOP + 0.3, 2.02]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
       </mesh>
     </group>
@@ -184,10 +250,10 @@ function gridGeometry(axis: "x" | "z" | "y", at: number) {
     }
   } else if (axis === "x") {
     for (const t of TICKS) push([at, 0, t], [at, BOX_TOP, t]);
-    for (const z of Z_TICKS) push([at, z, -1], [at, z, 1]);
+    for (const z of Z_TICKS) push([at, z * AMP, -1], [at, z * AMP, 1]);
   } else {
     for (const t of TICKS) push([t, 0, at], [t, BOX_TOP, at]);
-    for (const z of Z_TICKS) push([-1, z, at], [1, z, at]);
+    for (const z of Z_TICKS) push([-1, z * AMP, at], [1, z * AMP, at]);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
@@ -211,15 +277,19 @@ function fmt(n: number) {
 
 function Label({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`pointer-events-none select-none whitespace-nowrap font-mono text-[10px] leading-none text-[var(--axis-text)] sm:text-[11px] ${className}`}>
+    <div className={`pointer-events-none select-none whitespace-nowrap font-mono text-[10px] leading-none text-[var(--axis-text)] transition-opacity duration-700 group-data-[look=logo]/fig:opacity-0 sm:text-[11px] ${className}`}>
       {children}
     </div>
   );
 }
 
 /** Axes box that keeps its walls behind the data, like MATLAB does as you rotate. */
-function Axes() {
+function Axes({ lookRef }: { lookRef: LookRef }) {
   const { camera } = useThree();
+  const root = useRef<THREE.Group>(null);
+  const gridMat = useMemo(() => Object.assign(new THREE.LineBasicMaterial({ color: "#2a2f38", transparent: true, opacity: 0 }), { userData: { base: 0.9 } }), []);
+  const edgeMat = useMemo(() => new THREE.LineBasicMaterial({ color: "#5b6370", transparent: true, opacity: 0 }), []);
+
   const walls = useMemo(
     () => ({
       xNeg: gridGeometry("x", -1),
@@ -242,6 +312,14 @@ function Axes() {
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
   useFrame(() => {
+    const v = lookRef.current;
+    if (root.current) root.current.visible = v > 0.01;
+    root.current?.traverse((o) => {
+      if (o instanceof THREE.LineSegments) {
+        const m = o.material as THREE.LineBasicMaterial;
+        m.opacity = (m.userData.base ?? 1) * v;
+      }
+    });
     const xs = Math.sign(camera.position.x) || 1;
     const zs = Math.sign(camera.position.z) || 1;
     const show = (k: WallKey, v: boolean) => {
@@ -267,10 +345,9 @@ function Axes() {
     zLabels.current!.position.set(cx * 1.1, 0, cz * 1.1);
   });
 
-  const gridMat = useMemo(() => new THREE.LineBasicMaterial({ color: "#2a2f38", transparent: true, opacity: 0.9 }), []);
-  const edgeMat = useMemo(() => new THREE.LineBasicMaterial({ color: "#5b6370" }), []);
 
   return (
+    <group ref={root}>
     <group ref={wallGroup}>
       <lineSegments geometry={walls.floor} material={gridMat} />
       <lineSegments name="xNeg" geometry={walls.xNeg} material={gridMat} />
@@ -304,14 +381,15 @@ function Axes() {
       </group>
       <group ref={zLabels}>
         {Z_TICKS.map((t) => (
-          <Html key={t} position={[0, t, 0]} center zIndexRange={[1, 0]}>
+          <Html key={t} position={[0, t * AMP, 0]} center zIndexRange={[1, 0]}>
             <Label className="-translate-x-4">{fmt(t)}</Label>
           </Html>
         ))}
-        <Html position={[0, BOX_TOP / 2 + 0.25, 0]} center zIndexRange={[1, 0]}>
+        <Html position={[0, AMP * 0.75, 0]} center zIndexRange={[1, 0]}>
           <Label className="-translate-x-4 italic">z</Label>
         </Html>
       </group>
+    </group>
     </group>
   );
 }
@@ -361,7 +439,7 @@ function FitCamera() {
   useEffect(() => {
     const aspect = size.width / Math.max(1, size.height);
     const narrow = size.width < 520;
-    const d = narrow ? Math.max(6, 7.4 / aspect) : Math.max(5.3, 6.1 / aspect);
+    const d = narrow ? Math.max(7.6, 8.8 / aspect) : Math.max(7, 7.6 / aspect);
     camera.position.setLength(d);
     // nudge the frame right so the vertical axis labels on the left have room
     const cam = camera as THREE.PerspectiveCamera;
@@ -385,7 +463,7 @@ function Controls({ touch, reducedMotion }: { touch: boolean; reducedMotion: boo
       rotateSpeed={0.55}
       autoRotate={touch && !reducedMotion}
       autoRotateSpeed={0.35}
-      minPolarAngle={0.35}
+      minPolarAngle={0.05}
       maxPolarAngle={1.42}
     />
   );
@@ -393,19 +471,20 @@ function Controls({ touch, reducedMotion }: { touch: boolean; reducedMotion: boo
 
 export default function SurfaceScene(props: SceneOptions) {
   const [tip, setTip] = useState<Tip>(null);
-  const cam = useMemo(() => defaultCamera(6.1), []);
+  const lookRef = useRef(0);
+  const cam = useMemo(() => logoCamera(7.4), []);
   return (
     <Canvas
       dpr={[1, props.stride > 1 ? 1.5 : 2]}
-      camera={{ position: cam.toArray(), fov: 30, near: 0.1, far: 50 }}
+      camera={{ position: cam.toArray(), fov: 30, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       style={{ touchAction: "pan-y" }}
       frameloop={props.reducedMotion ? "demand" : "always"}
     >
       <Float enabled={!props.reducedMotion}>
-        <Surface {...props} onTip={setTip} />
-        <Axes />
-        <Datatip tip={tip} />
+        <Surface {...props} lookRef={lookRef} onTip={setTip} />
+        <Axes lookRef={lookRef} />
+        {props.look === "surf" && <Datatip tip={tip} />}
       </Float>
       <FitCamera />
       <Controls touch={props.touch} reducedMotion={props.reducedMotion} />

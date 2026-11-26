@@ -2,17 +2,19 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { loadHeightmap, type Heightmap } from "@/lib/heightmap";
 import { Colorbar } from "./Colorbar";
+import type { Look } from "./SurfaceScene";
 
 const SurfaceScene = dynamic(() => import("./SurfaceScene"), { ssr: false });
 
 const ASSET_BASE = process.env.NEXT_PUBLIC_ASSET_BASE ?? "";
 const HEIGHTMAP_URL = process.env.NEXT_PUBLIC_HEIGHTMAP_URL ?? `${ASSET_BASE}/hero/heightmap.bin`;
 const POSTER_URL = `${ASSET_BASE}/hero/poster.webp`;
-// Swap these when the club logo replaces the placeholder (see scripts/README.md).
-const CAPTION = "surf(membrane(1))";
+// Swap these when the club logo replaces the placeholder (see README).
+const CAPTION = { logo: "logo", surf: "surf(membrane(1))" } as const;
+const IDLE_MS = 5000;
 
 type Env = { webgl: boolean; touch: boolean; reducedMotion: boolean; lowPower: boolean };
 
@@ -31,6 +33,9 @@ export function HeroFigure() {
   const [hm, setHm] = useState<Heightmap | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [look, setLook] = useState<Look>("logo");
+  const pinned = useRef(false);
+  const idle = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     // let text and poster paint first, then detect the device and pull in three.js
@@ -45,19 +50,56 @@ export function HeroFigure() {
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
     if (w.requestIdleCallback) w.requestIdleCallback(start, { timeout: 800 });
     else setTimeout(start, 200);
+    return () => {
+      if (idle.current) clearTimeout(idle.current);
+    };
   }, []);
+
+  // Pointer activity turns the logo into the plot; it settles back after a pause.
+  const onInteract = useCallback(() => {
+    setLook("surf");
+    if (idle.current) clearTimeout(idle.current);
+    idle.current = setTimeout(() => {
+      if (!pinned.current) setLook("logo");
+    }, IDLE_MS);
+  }, []);
+
+  const choose = (l: Look) => {
+    pinned.current = l === "surf";
+    if (idle.current) clearTimeout(idle.current);
+    setLook(l);
+  };
 
   const live = env?.webgl && hm && !failed;
 
   return (
-    <figure className="relative flex h-full w-full flex-col border border-[var(--line)] bg-[var(--figure)]">
-      <figcaption className="flex items-center justify-between border-b border-[var(--line)] px-3 py-2 font-mono text-[11px] text-[var(--muted)]">
-        <span>
+    <figure
+      data-look={look}
+      className="group/fig relative flex h-full w-full flex-col border border-[var(--line)] bg-[var(--figure)]"
+    >
+      <figcaption className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-3 py-1.5 font-mono text-[11px] text-[var(--muted)]">
+        <span className="truncate">
           <span className="text-[var(--fg)]">Figure 1</span>
           <span className="mx-2 text-[var(--line-strong)]">|</span>
-          {CAPTION}
+          {CAPTION[look]}
         </span>
-        <span className="hidden sm:inline">{env?.touch ? "tap the surface" : "drag to rotate"}</span>
+        {live && (
+          <span role="group" aria-label="Figure view" className="flex shrink-0 border border-[var(--line)]">
+            {(["logo", "surf"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={look === l}
+                onClick={() => choose(l)}
+                className={`px-2 py-0.5 transition-colors ${
+                  look === l ? "bg-[var(--line)] text-[var(--fg)]" : "text-[var(--muted)] hover:text-[var(--fg)]"
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </span>
+        )}
       </figcaption>
 
       <div className="relative flex min-h-0 flex-1">
@@ -65,7 +107,7 @@ export function HeroFigure() {
           {/* poster underneath: shown while loading, and as the fallback */}
           <Image
             src={POSTER_URL}
-            alt="3D surface plot of the club logo, coloured with the parula colormap"
+            alt="The club logo rendered as a lit 3D surface"
             fill
             priority
             sizes="(min-width: 1024px) 55vw, 100vw"
@@ -76,6 +118,8 @@ export function HeroFigure() {
             <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
               <SurfaceScene
                 heightmap={hm}
+                look={look}
+                onInteract={onInteract}
                 stride={env.lowPower ? 2 : 1}
                 reducedMotion={env.reducedMotion}
                 touch={env.touch}
@@ -83,9 +127,12 @@ export function HeroFigure() {
               />
             </div>
           )}
+          <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-[11px] text-[var(--muted)] transition-opacity duration-700 group-data-[look=surf]/fig:opacity-0">
+            {env?.touch ? "tap the surface" : "hover to plot it, drag to turn"}
+          </p>
         </div>
-        <div className="flex w-11 shrink-0 py-8 pr-2 sm:w-16 sm:py-10 sm:pr-3">
-          <Colorbar />
+        <div className="flex w-11 shrink-0 py-8 pr-2 transition-opacity duration-700 group-data-[look=logo]/fig:opacity-0 sm:w-16 sm:py-10 sm:pr-3">
+          <Colorbar max={1} />
         </div>
       </div>
     </figure>
