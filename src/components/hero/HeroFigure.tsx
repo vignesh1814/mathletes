@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadHeightmap, type Heightmap } from "@/lib/heightmap";
 import { Colorbar } from "./Colorbar";
+import { heroScroll } from "./scroll";
 import type { Look } from "./SurfaceScene";
 
 const SurfaceScene = dynamic(() => import("./SurfaceScene"), { ssr: false });
@@ -70,18 +71,23 @@ export function HeroFigure() {
     setLook(l);
   };
 
+  // once scrolling starts, the figure is a plot (it ends as a contour map)
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => heroScroll.subscribe((p) => setScrolled(p > 0.02)), []);
+  const shownLook: Look = scrolled ? "surf" : look;
+
   const live = env?.webgl && hm && !failed;
 
   return (
     <figure
-      data-look={look}
+      data-look={shownLook}
       className="group/fig relative flex h-full w-full flex-col border border-[var(--line)] bg-[var(--figure)]"
     >
       <figcaption className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-3 py-1.5 font-mono text-[11px] text-[var(--muted)]">
         <span className="truncate">
           <span className="text-[var(--fg)]">Figure 1</span>
           <span className="mx-2 text-[var(--line-strong)]">|</span>
-          {CAPTION[look]}
+          {scrolled ? "contour(membrane(1))" : CAPTION[look]}
         </span>
         {live && (
           <span role="group" aria-label="Figure view" className="flex shrink-0 border border-[var(--line)]">
@@ -89,10 +95,10 @@ export function HeroFigure() {
               <button
                 key={l}
                 type="button"
-                aria-pressed={look === l}
+                aria-pressed={shownLook === l}
                 onClick={() => choose(l)}
                 className={`px-2 py-0.5 transition-colors ${
-                  look === l ? "bg-[var(--line)] text-[var(--fg)]" : "text-[var(--muted)] hover:text-[var(--fg)]"
+                  shownLook === l ? "bg-[var(--line)] text-[var(--fg)]" : "text-[var(--muted)] hover:text-[var(--fg)]"
                 }`}
               >
                 {l}
@@ -118,7 +124,7 @@ export function HeroFigure() {
             <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
               <SurfaceScene
                 heightmap={hm}
-                look={look}
+                look={shownLook}
                 onInteract={onInteract}
                 stride={env.lowPower ? 2 : 1}
                 reducedMotion={env.reducedMotion}

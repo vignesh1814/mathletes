@@ -43,9 +43,9 @@ const css = await postcss([tailwind({ base: root, optimize: true })]).process(cs
 const html = `<title>Mathletes Hero Prototype</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
 <style>
-:root{--font-grotesk:"Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;--font-plex-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:dark}
+:root{--font-mona:"Mona Sans",ui-sans-serif,system-ui,sans-serif;--font-jetbrains:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:dark}
 ${css.css}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 </style>

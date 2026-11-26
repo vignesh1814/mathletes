@@ -9,6 +9,8 @@ import Learn from "@/app/learn/page";
 import Join from "@/app/join/page";
 import Contact from "@/app/contact/page";
 import Privacy from "@/app/privacy/page";
+import { ProjectDetail } from "@/app/projects/[slug]/page";
+import { projects } from "@/content/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { usePathname } from "./shims";
@@ -27,6 +29,7 @@ const ROUTES: Record<string, () => React.ReactNode> = {
 
 function App() {
   const path = usePathname();
+  const proj = path.startsWith("/projects/") ? projects.find((x) => `/projects/${x.slug}` === path) : undefined;
   const Page = ROUTES[path] ?? Home;
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -35,7 +38,7 @@ function App() {
     <div className="flex min-h-svh flex-col">
       <SiteHeader />
       <main id="main" className="flex-1">
-        <Page key={path} />
+        {proj ? <ProjectDetail key={path} p={proj} /> : <Page key={path} />}
       </main>
       <SiteFooter />
     </div>

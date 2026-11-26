@@ -1,24 +1,61 @@
-export function PageHeader({ label, title, lede }: { label: string; title: string; lede?: React.ReactNode }) {
+import { Reveal } from "@/components/ui/Reveal";
+
+export function Container({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`mx-auto w-full max-w-[1200px] px-4 sm:px-8 ${className}`}>{children}</div>;
+}
+
+export function PageHeader({
+  eyebrow,
+  title,
+  lede,
+  actions,
+}: {
+  eyebrow: string;
+  title: string;
+  lede?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
   return (
-    <header className="border-b border-[var(--line)]">
-      <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-14 sm:px-8 lg:pb-14 lg:pt-20">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--muted)]">{label}</p>
-        <h1 className="mt-4 max-w-[16ch] text-balance text-[clamp(2.5rem,6vw,4.75rem)] font-extrabold leading-[0.95] tracking-[-0.04em]">
-          {title}
-        </h1>
-        {lede && <div className="mt-6 max-w-[38rem] text-[17px] leading-[1.6] text-[#c4c8ce]">{lede}</div>}
-      </div>
-    </header>
+    <Container className="pb-12 pt-16 sm:pt-24">
+      <Reveal>
+        <p className="t-eyebrow">{eyebrow}</p>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
+          <h1 className="t-page max-w-[18ch]">{title}</h1>
+          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+        </div>
+        {lede && <div className="t-body mt-5">{lede}</div>}
+      </Reveal>
+    </Container>
   );
 }
 
-export function Section({ label, children, id }: { label: string; children: React.ReactNode; id?: string }) {
+export function Section({
+  eyebrow,
+  title,
+  lede,
+  children,
+  id,
+  className = "",
+}: {
+  eyebrow?: string;
+  title?: string;
+  lede?: React.ReactNode;
+  children?: React.ReactNode;
+  id?: string;
+  className?: string;
+}) {
   return (
-    <section id={id} className="border-b border-[var(--line)]">
-      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-12 sm:px-8 lg:grid-cols-12 lg:py-16">
-        <h2 className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--muted)] lg:col-span-3">{label}</h2>
-        <div className="min-w-0 lg:col-span-9">{children}</div>
-      </div>
+    <section id={id} className={`scroll-mt-24 py-16 sm:py-24 ${className}`}>
+      <Container>
+        {(eyebrow || title) && (
+          <Reveal className="mb-8">
+            {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
+            {title && <h2 className="t-h2 mt-3">{title}</h2>}
+            {lede && <div className="t-body mt-3">{lede}</div>}
+          </Reveal>
+        )}
+        {children}
+      </Container>
     </section>
   );
 }
@@ -27,7 +64,7 @@ export function SampleBadge() {
   return (
     <span
       title="Demo entry for the prototype. Replace with real club data before launch."
-      className="inline-block border border-dashed border-[var(--p-orange)] px-1.5 py-px font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--p-orange)]"
+      className="inline-flex items-center rounded-full border border-dashed border-[var(--c-orange)] px-2 py-[3px] text-[11px] font-medium leading-none text-[var(--c-orange)]"
     >
       Sample
     </span>
@@ -38,17 +75,18 @@ export function SourceLink({ href }: { href?: string }) {
   if (!href) return null;
   const host = new URL(href).hostname.replace(/^www\./, "");
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="font-mono text-[11px] text-[var(--muted)] underline decoration-[var(--line-strong)] underline-offset-4 hover:text-[var(--fg)]">
-      source: {host}
+    <a href={href} target="_blank" rel="noreferrer" className="text-[12.5px] text-[var(--muted)] underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:text-[var(--fg)]">
+      Source: {host}
     </a>
   );
 }
 
-export function Empty({ title, children }: { title: string; children: React.ReactNode }) {
+export function Empty({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="border border-dashed border-[var(--line-strong)] p-6">
+    <div className="rounded-xl border border-dashed border-[var(--border-strong)] p-6">
       <p className="font-semibold">{title}</p>
-      <div className="mt-2 text-[15px] leading-[1.6] text-[var(--muted)]">{children}</div>
+      <div className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--muted)]">{children}</div>
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }

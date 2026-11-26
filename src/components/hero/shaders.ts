@@ -78,6 +78,8 @@ export const fragmentShader = /* glsl */ `
   uniform float uZMax;
   uniform float uLines;
   uniform float uLook;        // 0 = logo lighting, 1 = parula surf plot
+  uniform float uContour;     // 0 = filled surf, 1 = contour lines (view(2) handover)
+  uniform vec3 uBg;
   uniform vec3 uLamp1;        // local light, world space
   uniform vec3 uLamp2Dir;     // infinite light direction, world space
   varying float vZ;
@@ -115,7 +117,15 @@ export const fragmentShader = /* glsl */ `
     vec2 w = fwidth(g);
     vec2 a = abs(fract(g - 0.5) - 0.5) / max(w, vec2(1e-4));
     float line = 1.0 - min(min(a.x, a.y), 1.0);
-    col = mix(col, col * 0.18, line * 0.75);
+    col = mix(col, col * 0.18, line * 0.75 * (1.0 - uContour));
+
+    // contour lines at 14 levels, coloured by parula, over the background
+    float lv = t * 14.0;
+    float cw = fwidth(lv);
+    float cd = abs(fract(lv - 0.5) - 0.5) / max(cw, 1e-4);
+    float cl = 1.0 - smoothstep(0.6, 1.6, cd);
+    vec3 contour = mix(uBg, texture2D(uParula, vec2(t, 0.5)).rgb, cl);
+    col = mix(col, contour, uContour);
 
     gl_FragColor = vec4(mix(logo, col, uLook), 1.0);
   }

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { validateContact, type ContactInput, type FieldErrors } from "@/lib/forms";
+import { Button } from "@/components/ui/Button";
+import { Toast } from "@/components/ui/Toast";
 import { Field, inputClass } from "./Field";
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "done" } | { kind: "error"; message: string };
@@ -37,14 +39,14 @@ export function ContactForm() {
 
   if (status.kind === "done")
     return (
-      <div className="border border-[var(--p-teal)] p-6">
+      <div role="status" className="rounded-xl border border-[var(--c-green)]/60 bg-[var(--surface)] p-6">
         <p className="font-semibold">Message sent</p>
         <p className="mt-2 text-[15px] text-[var(--muted)]">A core member will reply to the email you gave.</p>
       </div>
     );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid max-w-[40rem] gap-5">
+    <form onSubmit={onSubmit} noValidate className="grid gap-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="c-name" label="Name" error={errors.name}>
           <input id="c-name" name="name" autoComplete="name" className={inputClass} aria-invalid={!!errors.name} />
@@ -56,20 +58,12 @@ export function ContactForm() {
       <Field id="c-message" label="Message" error={errors.message}>
         <textarea id="c-message" name="message" rows={6} className={inputClass} aria-invalid={!!errors.message} />
       </Field>
-      {status.kind === "error" && (
-        <p role="alert" className="border border-[var(--p-orange)] p-3 text-[14px] text-[var(--p-orange)]">
-          {status.message}
-        </p>
-      )}
       <div>
-        <button
-          type="submit"
-          disabled={status.kind === "sending"}
-          className="bg-[var(--p-yellow)] px-5 py-3 text-[15px] font-semibold text-black transition-colors hover:bg-[#fffd5c] disabled:opacity-60"
-        >
+        <Button type="submit" arrow disabled={status.kind === "sending"}>
           {status.kind === "sending" ? "Sending…" : "Send message"}
-        </button>
+        </Button>
       </div>
+      <Toast message={status.kind === "error" ? status.message : null} tone="error" onDone={() => setStatus({ kind: "idle" })} />
     </form>
   );
 }

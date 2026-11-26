@@ -70,22 +70,86 @@ export const team: Person[] = [
   { sample: true, name: "Sample Member C", position: "Events lead", team: "Events", branch: "IT", year: 3, role: "core", focus: "Contest logistics" },
   { sample: true, name: "Sample Member D", position: "Content lead", team: "Content and design", branch: "CSE", year: 2, role: "core", focus: "Articles, figures" },
   { sample: true, name: "Sample Member E", position: "Outreach lead", team: "Outreach", branch: "EIE", year: 2, role: "core", focus: "Department tie-ups" },
+  { sample: true, name: "Sample Member F", position: "Member", team: "Technical", branch: "CSE (Data Science)", year: 1, role: "member", focus: "MATLAB Onramp" },
+  { sample: true, name: "Sample Member G", position: "Member", team: "Events", branch: "Civil", year: 2, role: "member", focus: "Mapping Toolbox" },
+  { sample: true, name: "Sample Alum", position: "Former ambassador", team: "Leads", branch: "ECE", year: 4, role: "alumni", focus: "Now in industry" },
 ];
 
 export type Project = Sample & {
   slug: string;
   title: string;
+  /** one sentence: what came out of it */
+  result: string;
   summary: string;
+  /** longer write-up paragraphs for the project page */
+  body: string[];
   toolboxes: string[];
   authors: string[];
   year: number;
+  featured?: boolean;
+  /** path to a figure exported from MATLAB; a generated plot is shown until then */
+  cover?: string;
+  repo?: string;
 };
 
 export const projects: Project[] = [
-  { sample: true, slug: "ecg-noise", title: "Cleaning ECG signals with adaptive filters", summary: "Removing 50 Hz mains hum and baseline wander from public ECG recordings, comparing an LMS filter against a notch-plus-highpass chain.", toolboxes: ["Signal Processing Toolbox", "DSP System Toolbox"], authors: ["Sample Member A"], year: 2026 },
-  { sample: true, slug: "minidrone-line", title: "Line-following minidrone in Simulink", summary: "A Simulink model that follows a track from the downward camera of a Parrot Mambo, built for the MathWorks Minidrone Competition format.", toolboxes: ["Simulink", "Aerospace Blockset", "Image Processing Toolbox"], authors: ["Sample Lead", "Sample Member B"], year: 2026 },
-  { sample: true, slug: "bus-load", title: "Predicting campus bus load", summary: "Regression on two semesters of ride counts by route and hour, to suggest which trips need a second bus.", toolboxes: ["Statistics and Machine Learning Toolbox"], authors: ["Sample Member C"], year: 2025 },
-  { sample: true, slug: "solar-mppt", title: "MPPT for a rooftop solar panel", summary: "Perturb-and-observe maximum power point tracking modelled in Simscape Electrical and checked against measured panel data.", toolboxes: ["Simscape Electrical", "Simulink"], authors: ["Sample Co-lead"], year: 2025 },
+  {
+    sample: true,
+    slug: "minidrone-line",
+    featured: true,
+    title: "Line-following minidrone in Simulink",
+    result: "Followed the practice track in simulation at 0.4 m/s without leaving the line.",
+    summary: "A Simulink model that follows a track from the downward camera of a Parrot Mambo, built for the MathWorks Minidrone Competition format.",
+    body: [
+      "The team started from the MathWorks parrotMinidroneCompetition template and replaced the image-processing subsystem. A colour threshold finds the line, a regionprops step gives its centroid and angle, and a small state machine handles straight runs, turns and the landing circle.",
+      "Most of the time went into tuning the yaw controller in simulation before touching hardware. Logging the line angle against yaw rate showed the first controller overshooting on sharp turns; a rate limit fixed it.",
+    ],
+    toolboxes: ["Simulink", "Aerospace Blockset", "Image Processing Toolbox"],
+    authors: ["Sample Lead", "Sample Member B"],
+    year: 2026,
+  },
+  {
+    sample: true,
+    slug: "ecg-noise",
+    title: "Cleaning ECG signals with adaptive filters",
+    result: "Cut mains hum by 38 dB while keeping QRS peaks within 2% of the clean reference.",
+    summary: "Removing 50 Hz mains hum and baseline wander from public ECG recordings, comparing an LMS filter against a notch-plus-highpass chain.",
+    body: [
+      "Recordings come from the public MIT-BIH arrhythmia database. Synthetic 50 Hz hum and baseline drift were added so the clean signal is known.",
+      "A fixed IIR notch with a 0.5 Hz highpass works well when the mains frequency is stable. The LMS filter, fed a reference sinusoid, tracks drift in the mains frequency and wins when it wanders.",
+    ],
+    toolboxes: ["Signal Processing Toolbox", "DSP System Toolbox"],
+    authors: ["Sample Member A"],
+    year: 2026,
+  },
+  {
+    sample: true,
+    slug: "bus-load",
+    title: "Predicting campus bus load",
+    result: "Predicted next-week ridership per trip within 6 riders on average.",
+    summary: "Regression on two semesters of ride counts by route and hour, to suggest which trips need a second bus.",
+    body: [
+      "Ride counts were logged by hand for two semesters on four routes. Features are hour, weekday, route, exam week and rain.",
+      "A gradient-boosted tree model from the Regression Learner app beat a linear model clearly on the Monday 8 AM peaks, which are the trips that actually overflow.",
+    ],
+    toolboxes: ["Statistics and Machine Learning Toolbox"],
+    authors: ["Sample Member C"],
+    year: 2025,
+  },
+  {
+    sample: true,
+    slug: "solar-mppt",
+    title: "MPPT for a rooftop solar panel",
+    result: "Tracked the maximum power point within 1.5% under moving cloud cover in simulation.",
+    summary: "Perturb-and-observe maximum power point tracking modelled in Simscape Electrical and checked against measured panel data.",
+    body: [
+      "The panel model was fitted to I-V curves measured on the department roof at three irradiance levels.",
+      "Plain perturb-and-observe oscillates around the peak; a variable step size based on the power slope settles faster and loses less energy when clouds pass.",
+    ],
+    toolboxes: ["Simscape Electrical", "Simulink"],
+    authors: ["Sample Co-lead"],
+    year: 2025,
+  },
 ];
 
 export type ClubEvent = Sample & Sourced & {

@@ -13,23 +13,24 @@ export function Field({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--muted)]">
+      <label htmlFor={id} className="text-[13.5px] font-medium leading-none text-[var(--fg)]">
         {label}
       </label>
       {children}
-      {hint && !error && (
-        <p id={`${id}-hint`} className="text-[13px] text-[var(--muted)]">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-[13px] text-[var(--p-orange)]">
+      {error ? (
+        <p id={`${id}-error`} role="alert" className="text-[12.5px] text-[var(--c-red)]">
           {error}
         </p>
+      ) : (
+        hint && (
+          <p id={`${id}-hint`} className="text-[12.5px] text-[var(--muted)]">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );
 }
 
 export const inputClass =
-  "w-full border border-[var(--line-strong)] bg-[var(--panel)] px-3 py-2.5 text-[15px] text-[var(--fg)] placeholder:text-[#5f6670] focus:border-[var(--focus)] focus:outline-none aria-[invalid=true]:border-[var(--p-orange)]";
+  "w-full rounded-lg border border-[var(--border-input)] bg-[var(--surface-2)] px-3 py-2.5 text-[15px] text-[var(--fg)] transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_rgba(58,155,224,.25)] focus:outline-none aria-[invalid=true]:border-[var(--c-red)]";

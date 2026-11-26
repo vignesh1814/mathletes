@@ -8,6 +8,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { PARULA_256 } from "@/lib/parula";
 import { sampleHeight, type Heightmap } from "@/lib/heightmap";
 import { MAX_RIPPLES, fragmentShader, vertexShader } from "./shaders";
+import { heroScroll } from "./scroll";
 
 // Proportions follow the MathWorks logo: 40*membrane(1,25) on a 50-unit grid
 // with DataAspectRatio [1 1 .9], so the peak stands ~0.89 of the width.
@@ -115,6 +116,8 @@ function Surface({
         uZMax: { value: AMP },
         uLines: { value: 40 },
         uLook: { value: 0 },
+        uContour: { value: 0 },
+        uBg: { value: new THREE.Color("#0d0f12") },
         uLamp1: { value: new THREE.Vector3() },
         uLamp2Dir: { value: LAMP2_DIR.clone() },
       },
@@ -152,6 +155,8 @@ function Surface({
     const u = mesh.material.uniforms;
     u.uTime.value = clock.current;
     u.uLook.value = lookRef.current;
+    const sp = heroScroll.p;
+    u.uContour.value = Math.min(1, Math.max(0, (sp - 0.35) / 0.5));
     (u.uLamp1.value as THREE.Vector3).copy(LAMP1_LOCAL).applyMatrix4(group.matrixWorld);
   });
 
@@ -433,6 +438,36 @@ function FirstFrame({ onReady }: { onReady?: () => void }) {
   return null;
 }
 
+/**
+ * Scroll scrub: as the hero leaves, ease the camera from wherever the user left it
+ * to MATLAB's view(2) (straight down, x to the right, y up). Orbit is paused meanwhile.
+ */
+function ScrollCamera() {
+  const base = useRef<THREE.Spherical | null>(null);
+  const sph = useMemo(() => new THREE.Spherical(), []);
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, controls }) => {
+    const p = heroScroll.p;
+    const ctl = controls as unknown as { enabled: boolean; target: THREE.Vector3 } | null;
+    const target = ctl?.target ?? v.set(0, 0, 0);
+    if (p <= 0.0005) {
+      if (base.current && ctl) ctl.enabled = true;
+      base.current = null;
+      return;
+    }
+    if (!base.current) base.current = new THREE.Spherical().setFromVector3(camera.position.clone().sub(target));
+    if (ctl) ctl.enabled = false;
+    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; // ease-in-out
+    const b = base.current;
+    let dTheta = -b.theta;
+    dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
+    sph.set(b.radius, b.phi + (0.0005 - b.phi) * e, b.theta + dTheta * e);
+    camera.position.setFromSpherical(sph).add(target);
+    camera.lookAt(target);
+  });
+  return null;
+}
+
 /** Keep the whole box in frame at any aspect ratio, preserving the view direction. */
 function FitCamera() {
   const { camera, size } = useThree();
@@ -487,6 +522,7 @@ export default function SurfaceScene(props: SceneOptions) {
         {props.look === "surf" && <Datatip tip={tip} />}
       </Float>
       <FitCamera />
+      <ScrollCamera />
       <Controls touch={props.touch} reducedMotion={props.reducedMotion} />
       <FirstFrame onReady={props.onReady} />
     </Canvas>

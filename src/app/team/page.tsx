@@ -1,64 +1,49 @@
 import type { Metadata } from "next";
-import { Empty, PageHeader, SampleBadge, Section } from "@/components/site/PageHeader";
-import { faculty, team, type Person } from "@/content/site";
+import { MemberCard } from "@/components/cards/MemberCard";
+import { Empty, PageHeader, Section } from "@/components/site/PageHeader";
+import { faculty, team } from "@/content/site";
+import { TeamDirectory } from "./TeamDirectory";
 
 export const metadata: Metadata = { title: "Team · Mathletes" };
 
-const ORDER: Person["team"][] = ["Leads", "Technical", "Events", "Content and design", "Outreach"];
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
-
 export default function TeamPage() {
+  const ambassador = team.find((p) => p.role === "admin");
+  const leads = team.filter((p) => p.role === "core" && p.position.toLowerCase().includes("lead"));
   return (
     <>
       <PageHeader
-        label="Team"
-        title="Who runs Mathletes"
-        lede={<p>Core members by team. Members only appear here after they agree to show their name publicly.</p>}
+        eyebrow="Team"
+        title="The people who run Mathletes"
+        lede={<p>Members appear here only after they agree to show their name publicly.</p>}
       />
-      <Section label="Faculty coordinator">
-        {faculty ? (
-          <p className="text-[17px]">
-            {faculty.name}, {faculty.title}, {faculty.department}
-          </p>
-        ) : (
-          <Empty title="Not announced yet">The faculty coordinator will be listed here once confirmed.</Empty>
-        )}
+      <Section className="!pt-0">
+        <ul className="grid gap-3 md:grid-cols-2">
+          {ambassador && <MemberCard p={ambassador} large />}
+          {faculty ? (
+            <li className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <p className="text-[19px] font-semibold">{faculty.name}</p>
+              <p className="mt-0.5 text-[13.5px] text-[var(--accent)]">Faculty coordinator</p>
+              <p className="mt-0.5 text-[13px] text-[var(--muted)]">
+                {faculty.title}, {faculty.department}
+              </p>
+            </li>
+          ) : (
+            <li>
+              <Empty title="Faculty coordinator">To be announced. Their name and department will be listed here.</Empty>
+            </li>
+          )}
+        </ul>
       </Section>
-      {ORDER.map((group) => {
-        const people = team.filter((p) => p.team === group);
-        if (!people.length) return null;
-        return (
-          <Section key={group} label={group}>
-            <ul className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
-              {people.map((p) => (
-                <li key={p.name} className="grid grid-cols-[3rem_1fr] items-center gap-4 py-4 sm:grid-cols-[3rem_1.2fr_1fr_1fr]">
-                  <span aria-hidden className="grid h-12 w-12 place-items-center border border-[var(--line-strong)] font-mono text-[13px] text-[var(--muted)]">
-                    {initials(p.name)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-2 font-semibold">
-                      {p.name} {p.sample && <SampleBadge />}
-                    </p>
-                    <p className="text-[14px] text-[var(--muted)]">{p.position}</p>
-                  </div>
-                  <p className="col-start-2 font-mono text-[12px] text-[var(--muted)] sm:col-start-auto">
-                    {p.branch} · year {p.year}
-                  </p>
-                  <p className="col-start-2 text-[14px] text-[#c4c8ce] sm:col-start-auto">{p.focus}</p>
-                </li>
-              ))}
-            </ul>
-          </Section>
-        );
-      })}
+      <Section eyebrow="Leads" title="Core team" className="!pt-0">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {leads.map((p) => (
+            <MemberCard key={p.name} p={p} />
+          ))}
+        </ul>
+      </Section>
+      <Section eyebrow="Directory" title="Everyone" className="!pt-0">
+        <TeamDirectory people={team} />
+      </Section>
     </>
   );
 }

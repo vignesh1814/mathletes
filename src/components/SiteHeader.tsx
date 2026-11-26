@@ -3,73 +3,77 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { ButtonLink } from "@/components/ui/Button";
+import { PillNav } from "@/components/ui/PillNav";
 
 const NAV = [
-  { href: "/about", label: "About" },
-  { href: "/team", label: "Team" },
-  { href: "/projects", label: "Projects" },
-  { href: "/events", label: "Events" },
-  { href: "/learn", label: "Learn" },
-  { href: "/contact", label: "Contact" },
+  { key: "/about", href: "/about", label: "About" },
+  { key: "/team", href: "/team", label: "Team" },
+  { key: "/projects", href: "/projects", label: "Projects" },
+  { key: "/events", href: "/events", label: "Events" },
+  { key: "/learn", href: "/learn", label: "Learn" },
+  { key: "/contact", href: "/contact", label: "Contact" },
 ];
+
+function Mark() {
+  return (
+    <span aria-hidden className="grid h-[22px] w-[22px] grid-cols-2 grid-rows-2 gap-[2px] overflow-hidden rounded-[6px]">
+      <span className="bg-[var(--p-indigo)]" />
+      <span className="bg-[var(--p-teal)]" />
+      <span className="bg-[var(--p-blue)]" />
+      <span className="bg-[var(--p-yellow)]" />
+    </span>
+  );
+}
 
 export function SiteHeader() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const active = NAV.find((n) => path === n.href || path.startsWith(`${n.href}/`))?.key;
   return (
-    <header className="relative z-20 border-b border-[var(--line)]">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Mathletes home">
-          <span aria-hidden className="grid h-5 w-5 grid-cols-2 grid-rows-2 gap-px">
-            <span className="bg-[var(--p-indigo)]" />
-            <span className="bg-[var(--p-teal)]" />
-            <span className="bg-[var(--p-blue)]" />
-            <span className="bg-[var(--p-yellow)]" />
-          </span>
-          <span className="text-[15px] font-bold tracking-[-0.02em]">Mathletes</span>
+    <header className="sticky top-0 z-30 bg-[var(--ink)]">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-8">
+        <Link href="/" className="flex items-center gap-2.5 rounded-md" aria-label="Mathletes home">
+          <Mark />
+          <span className="text-[16px] font-[650] tracking-[-0.02em]">Mathletes</span>
         </Link>
-        <nav aria-label="Primary" className="flex items-center gap-1">
-          <ul className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden md:block">
+          <PillNav label="Primary" items={NAV} active={active} />
+        </nav>
+        <div className="flex items-center gap-2">
+          <ButtonLink href="/join" size="sm">
+            Join
+          </ButtonLink>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((o) => !o)}
+            className="rounded-lg border border-[var(--border-input)] bg-[var(--surface-2)] px-3 py-2 text-[13px] font-medium md:hidden"
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-[var(--border)] px-4 pb-3 pt-2 md:hidden">
+          <ul>
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
-                  aria-current={path === n.href ? "page" : undefined}
-                  className="px-3 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--muted)] transition-colors hover:text-[var(--fg)] aria-[current=page]:text-[var(--fg)]"
+                  onClick={() => setOpen(false)}
+                  aria-current={active === n.key ? "page" : undefined}
+                  className="block rounded-lg px-3 py-3 text-[16px] font-medium text-[var(--fg-2)] aria-[current=page]:bg-[var(--surface-2)] aria-[current=page]:text-[var(--fg)]"
                 >
                   {n.label}
                 </Link>
               </li>
             ))}
           </ul>
-          <Link
-            href="/join"
-            className="ml-2 border border-[var(--line-strong)] px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--fg)] transition-colors hover:border-[var(--p-yellow)] hover:text-[var(--p-yellow)]"
-          >
-            Join
-          </Link>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            onClick={() => setOpen((o) => !o)}
-            className="ml-1 px-2 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[var(--muted)] md:hidden"
-          >
-            {open ? "Close" : "Menu"}
-          </button>
         </nav>
-      </div>
-      {open && (
-        <ul id="mobile-nav" className="border-t border-[var(--line)] px-4 py-2 md:hidden">
-          {NAV.map((n) => (
-            <li key={n.href}>
-              <Link href={n.href} onClick={() => setOpen(false)} className="block py-2.5 font-mono text-[13px] uppercase tracking-[0.08em] text-[var(--fg)]">
-                {n.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
       )}
+      <div className="parula-stripe" />
     </header>
   );
 }
