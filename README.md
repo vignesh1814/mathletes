@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mathletes
 
-## Getting Started
+Website for Mathletes, the MATLAB Student Ambassador club at VNRVJIET.
 
-First, run the development server:
+Next.js (App Router) + TypeScript + Tailwind. The landing hero is a React Three Fiber surface plot.
+
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck && npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Hero surface
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The hero draws a height map (`public/hero/heightmap.bin`) as a `surf`-style plot: displacement in the vertex
+shader, `parula` colour lookup in the fragment shader, mesh lines, axes box, colorbar and datatips.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Step | Command |
+| --- | --- |
+| Placeholder (L-shaped membrane, the MathWorks logo surface) | `npm run heightmap:membrane` |
+| Club logo (SVG/PNG) to height map | `npm run heightmap:logo -- path/to/logo.svg` |
+| Refresh the static fallback image (dev server running) | `npm run hero:poster` |
+| Exact MATLAB colormap | in MATLAB `writematrix(parula(256),"parula256.csv")`, then `node scripts/parula-from-csv.mjs parula256.csv` |
 
-## Learn More
+`logo-to-heightmap` options: `--channel alpha|luma`, `--invert`, `--bevel`, `--blur`, `--floor`, `--size`.
+After swapping the logo, update `CAPTION` in `src/components/hero/HeroFigure.tsx`.
 
-To learn more about Next.js, take a look at the following resources:
+Fallbacks: the poster image shows while three.js loads and when WebGL2 is missing; phones and low-power
+devices get half the mesh resolution and auto-rotation instead of drag; `prefers-reduced-motion` stops the idle
+motion and ripples.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Static preview
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`node scripts/build-preview.mjs preview-dist` bundles the landing page into one HTML file for sharing.
