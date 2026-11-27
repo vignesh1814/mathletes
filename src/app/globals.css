@@ -236,29 +236,31 @@ html[data-intro] .intro {
 @keyframes intro-failsafe { to { visibility: hidden; } }
 html[data-intro] { overflow: hidden; }
 html[data-intro][data-intro-reveal] { overflow: auto; }
-.intro-stage { position: relative; display: flex; flex-direction: column; align-items: center; }
-/* the full hero poster, so the FLIP lands it pixel for pixel on the hero's own poster */
-.intro-plot {
-  --h: min(58svh, 520px);
-  height: var(--h); aspect-ratio: 1310 / 1598;
-  transform-origin: 0 0; will-change: transform, clip-path;
-  -webkit-mask-image: radial-gradient(closest-side at 50% 54%, #000 62%, transparent 100%);
-          mask-image: radial-gradient(closest-side at 50% 54%, #000 62%, transparent 100%);
+/* mark + word, side by side; both are FLIP'd onto the page, so transforms start at 0 0 */
+.intro-lockup {
+  --word: clamp(34px, 7vw, 76px);
+  display: flex; align-items: center; gap: calc(var(--word) * 0.32);
+  transform-origin: 50% 50%;
 }
-.intro-plot img { width: 100%; height: 100%; display: block; user-select: none; }
-.intro-glow {
-  position: absolute; left: 50%; top: 50%; width: 60%; aspect-ratio: 1; translate: -50% -50%;
-  background: radial-gradient(closest-side, rgba(244,120,40,.28), transparent 70%);
-  filter: blur(20px); pointer-events: none;
+.intro-mark {
+  position: relative; flex: none;
+  width: calc(var(--word) * 1.7); aspect-ratio: 1;
+  transform-origin: 0 0; will-change: transform;
 }
-.intro-word {
-  display: flex; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em;
-  margin-top: calc(min(58svh, 520px) * -0.14);
-  font-size: clamp(40px, 7vw, 76px); font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -0.035em;
+.intro-mark img { display: block; user-select: none; }
+/* same type as the hero headline (.t-hero), only the size differs, so it lands exactly */
+.intro-word { font-size: var(--word); white-space: nowrap; transform-origin: 0 0; will-change: transform; }
+.intro-sub {
+  margin-top: calc(var(--word) * 0.22);
+  font-family: var(--font-mono); font-size: clamp(10.5px, 1.2vw, 13px); letter-spacing: 0.04em; color: var(--muted);
+  white-space: nowrap;
 }
-/* the hero art waits under the flying plot, then takes over in place */
-html[data-intro] [data-hero-art] { opacity: 0; }
-/* the real header logo waits under the flying one */
+/* the hero art fades in as the backdrop lifts */
+html[data-intro]:not([data-intro-reveal]) [data-hero-art] { opacity: 0; }
+html[data-intro] [data-hero-art] { transition: opacity 800ms cubic-bezier(.22,1,.36,1); }
+/* the header logo and the hero headline wait under the flying copies, then take over in place */
+html[data-intro] [data-brand-mark],
+html[data-intro] [data-hero-title] { visibility: hidden; }
 html[data-intro]:not([data-intro-reveal]) [data-brand] { opacity: 0; }
 [data-brand] { transition: opacity 600ms ease; }
 /* page content that rises in as the intro lifts */

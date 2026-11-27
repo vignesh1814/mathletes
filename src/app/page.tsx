@@ -7,7 +7,8 @@ import { Container } from "@/components/site/PageHeader";
 import { ButtonLink, TextLink } from "@/components/ui/Button";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
-import { eventPhotos, personPhoto, scenes } from "@/content/photos";
+import { Avatar } from "@/components/ui/Avatar";
+import { eventPhotos, scenes } from "@/content/photos";
 import { college, events, projects, resources, team } from "@/content/site";
 
 export const revalidate = 3600;
@@ -33,7 +34,7 @@ export default function Home() {
             <p className="t-eyebrow intro-rise" style={{ transitionDelay: "60ms" }}>
               MATLAB Student Ambassador club · {college.short}
             </p>
-            <h1 className="t-hero intro-rise mt-7" style={{ transitionDelay: "120ms" }}>
+            <h1 data-hero-title className="t-hero mt-7">
               Mathletes
             </h1>
             <p className="t-lede intro-rise mt-7 max-w-[26rem]" style={{ transitionDelay: "200ms" }}>
@@ -160,7 +161,7 @@ export default function Home() {
             <ul className="flex -space-x-4 lg:col-span-5 lg:justify-end" aria-label="Some of the team">
               {faces.slice(0, 6).map((p, i) => (
                 <li key={p.name} className="rounded-full ring-4 ring-[var(--ink)]" style={{ zIndex: 10 - i }}>
-                  <Photo photo={personPhoto(p.name, team.indexOf(p))} width={160} height={160} className="h-16 w-16 rounded-full sm:h-20 sm:w-20" />
+                  <Avatar name={p.name} src={p.photo} size={80} className="!h-16 !w-16 sm:!h-20 sm:!w-20" />
                 </li>
               ))}
             </ul>
