@@ -12,8 +12,7 @@ export default function ProjectsPage() {
     <>
       <PageHeader
         eyebrow="Projects"
-        title="What members built"
-        lede={<p>Each project lists the toolboxes it used, so you can find one close to what you want to try.</p>}
+        title="What members built."
         actions={
           <ButtonLink href="/app/submit" variant="secondary" arrow>
             Submit a project

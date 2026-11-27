@@ -3,7 +3,9 @@ import Link from "next/link";
 import { JoinForm } from "@/components/forms/JoinForm";
 import { Container } from "@/components/site/PageHeader";
 import { Faq } from "@/components/ui/Faq";
+import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
+import { scenes } from "@/content/photos";
 import { joinSteps } from "@/content/site";
 
 export const metadata: Metadata = { title: "Join · Mathletes" };
@@ -17,40 +19,40 @@ const FAQ = [
 
 export default function JoinPage() {
   return (
-    <Container className="pb-24 pt-16 sm:pt-24">
-      <div className="grid gap-12 lg:grid-cols-12">
+    <Container className="pb-24 pt-12 sm:pt-16">
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <Reveal className="lg:col-span-5">
-          <p className="t-eyebrow">Join</p>
-          <h1 className="t-page mt-4">Join Mathletes</h1>
-          <p className="t-body mt-5">Open to every branch and year. No test, no fee.</p>
-          <ol className="mt-8 grid gap-5">
+          <div className="relative overflow-hidden rounded-3xl lg:sticky lg:top-24">
+            <Photo photo={scenes.celebrate} width={900} priority className="aspect-[4/5] max-h-[78svh] w-full" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+              <h1 className="text-[clamp(44px,5.4vw,76px)] font-[760] leading-[0.92] tracking-[-0.045em] text-white [font-stretch:112%]">Join Mathletes</h1>
+              <p className="mt-3 text-[16px] text-white/75">Any branch, any year. No test, no fee.</p>
+            </div>
+          </div>
+        </Reveal>
+        <Reveal className="lg:col-span-7" delay={0.05}>
+          <ol className="grid gap-3 sm:grid-cols-3">
             {joinSteps.map((s, i) => (
-              <li key={s.title} className="grid grid-cols-[28px_1fr] gap-3">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--accent-soft)] text-[13px] font-semibold text-[var(--accent)]">{i + 1}</span>
-                <div>
-                  <p className="font-semibold">{s.title}</p>
-                  <p className="mt-1 text-[14.5px] leading-[1.6] text-[var(--fg-2)]">{s.text}</p>
-                </div>
+              <li key={s.title} className="border-t border-[var(--border-strong)] pt-3">
+                <span className="font-mono text-[12px] text-[var(--muted)]">0{i + 1}</span>
+                <p className="mt-1 text-[15px] font-semibold">{s.title}</p>
               </li>
             ))}
           </ol>
           <div className="mt-10">
-            <h2 className="t-h3 mb-2">Questions</h2>
-            <Faq items={FAQ} />
-          </div>
-        </Reveal>
-        <Reveal className="lg:col-span-7" delay={0.05}>
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,.04)] sm:p-7">
-            <h2 className="t-h3">Request to join</h2>
-            <p className="mb-6 mt-1 text-[14px] text-[var(--muted)]">Takes about a minute.</p>
             <JoinForm />
-            <p className="mt-6 text-[13px] leading-[1.6] text-[var(--muted)]">
-              How we handle your details is in the{" "}
-              <Link href="/privacy" className="text-[var(--accent)] underline-offset-4 hover:underline">
+            <p className="mt-6 text-[13px] text-[var(--muted)]">
+              See the{" "}
+              <Link href="/privacy" className="text-[var(--fg-2)] underline underline-offset-4 hover:text-[var(--fg)]">
                 privacy notice
               </Link>
               .
             </p>
+          </div>
+          <div className="mt-20">
+            <h2 className="t-h2 mb-4">Questions</h2>
+            <Faq items={FAQ} />
           </div>
         </Reveal>
       </div>

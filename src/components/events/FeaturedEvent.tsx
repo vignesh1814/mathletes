@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Spotlight } from "@/components/ui/Spotlight";
-import { Tag } from "@/components/ui/Tag";
+import { Photo } from "@/components/ui/Photo";
+import { eventPhotos, scenes } from "@/content/photos";
 import type { ClubEvent } from "@/content/site";
 import { startsAt } from "@/lib/ics";
 import { AddToCalendar } from "./AddToCalendar";
@@ -23,53 +23,41 @@ function useCountdown(target: number) {
   return { d: Math.floor(ms / 864e5), h: Math.floor((ms % 864e5) / 36e5), m: Math.floor((ms % 36e5) / 6e4) };
 }
 
-/** The next club session, large: date, countdown, RSVP and add-to-calendar. */
+/** The next club session as a poster: photo, title, countdown, RSVP. */
 export function FeaturedEvent({ e }: { e: ClubEvent }) {
   const d = startsAt(e);
   const left = useCountdown(d.getTime());
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-IN", { ...o, timeZone: TZ }).format(d);
   return (
-    <Spotlight innerClassName="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[var(--accent)]">
-          Next session <Tag>{e.kind}</Tag>
-        </p>
-        <h2 className="mt-3 text-[clamp(26px,3.2vw,38px)] font-[650] leading-[1.08] tracking-[-0.03em]">{e.title}</h2>
-        <p className="mt-3 max-w-[56ch] text-[15.5px] leading-[1.6] text-[var(--fg-2)]">{e.summary}</p>
-        <dl className="mt-5 grid gap-1.5 text-[14px] text-[var(--fg-2)] sm:grid-cols-[auto_1fr] sm:gap-x-5">
-          <dt className="text-[var(--muted)]">When</dt>
-          <dd>
+    <article className="relative overflow-hidden rounded-3xl">
+      <Photo photo={scenes[eventPhotos[e.kind]]} width={1600} className="absolute inset-0" />
+      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgba(11,12,16,.95)_0%,rgba(11,12,16,.6)_55%,rgba(11,12,16,.2)_100%)] lg:bg-[linear-gradient(90deg,rgba(11,12,16,.95)_0%,rgba(11,12,16,.7)_50%,rgba(11,12,16,.1)_100%)]" />
+      <div className="relative flex min-h-[520px] flex-col justify-end gap-10 p-6 sm:p-10 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 max-w-[36rem]">
+          <p className="t-eyebrow text-white/70">Next session · {e.kind}</p>
+          <h2 className="mt-5 text-[clamp(30px,4vw,56px)] font-[720] leading-[1] tracking-[-0.04em]">{e.title}</h2>
+          <p className="mt-5 text-[15px] text-white/75">
             {fmt({ weekday: "long", day: "numeric", month: "long" })}
-            {e.time && `, ${e.time}`}
-          </dd>
-          <dt className="text-[var(--muted)]">Where</dt>
-          <dd>{e.venue}</dd>
-        </dl>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <RsvpButton slug={e.slug} title={e.title} />
-          <AddToCalendar e={e} />
-        </div>
-      </div>
-      <div className="flex flex-col justify-between gap-6 rounded-lg border border-[var(--border)] bg-[var(--ink)] p-5">
-        <div className="flex items-baseline gap-3">
-          <span className="text-[13px] font-semibold uppercase tracking-[0.04em] text-[var(--accent)]">{fmt({ month: "short" })}</span>
-          <span className="text-[64px] font-[650] leading-[.9] tracking-[-0.05em] tabular-nums">{fmt({ day: "numeric" })}</span>
-          <span className="text-[14px] text-[var(--muted)]">{fmt({ weekday: "short" })}</span>
-        </div>
-        <div aria-live="off">
-          <p className="text-[12.5px] text-[var(--muted)]">Starts in</p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {(["d", "h", "m"] as const).map((k) => (
-              <div key={k} className="rounded-lg bg-[var(--surface-2)] px-3 py-2.5">
-                <b className="block font-mono text-[26px] font-medium leading-none tabular-nums" suppressHydrationWarning>
-                  {left ? String(left[k]).padStart(2, "0") : "--"}
-                </b>
-                <span className="mt-1 block text-[12px] text-[var(--muted)]">{k === "d" ? "days" : k === "h" ? "hours" : "minutes"}</span>
-              </div>
-            ))}
+            {e.time && ` · ${e.time}`}
+            <br />
+            {e.venue}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-2">
+            <RsvpButton slug={e.slug} title={e.title} />
+            <AddToCalendar e={e} />
           </div>
         </div>
+        <div aria-live="off" className="flex gap-6 sm:gap-8">
+          {(["d", "h", "m"] as const).map((k) => (
+            <div key={k}>
+              <b className="block font-mono text-[clamp(40px,5vw,64px)] font-medium leading-none tabular-nums" suppressHydrationWarning>
+                {left ? String(left[k]).padStart(2, "0") : "--"}
+              </b>
+              <span className="mt-2 block text-[12px] uppercase tracking-[0.08em] text-white/60">{k === "d" ? "days" : k === "h" ? "hours" : "min"}</span>
+            </div>
+          ))}
+        </div>
       </div>
-    </Spotlight>
+    </article>
   );
 }

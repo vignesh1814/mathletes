@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Container, SourceLink } from "@/components/site/PageHeader";
+import { Container } from "@/components/site/PageHeader";
 import { Reveal } from "@/components/ui/Reveal";
 import { Tag } from "@/components/ui/Tag";
 import { resources, type Resource } from "@/content/site";
@@ -9,10 +9,10 @@ import { MemberArticles } from "@/components/community/MemberWork";
 export const metadata: Metadata = { title: "Learn · Mathletes" };
 
 const GROUPS: { kind: Resource["kind"]; id: string; title: string; intro: string }[] = [
-  { kind: "Onramp", id: "start", title: "Start here", intro: "Free, self-paced and browser based. Each Onramp ends with a certificate you can attach to your join request. Onramps run on a laptop or desktop." },
-  { kind: "Access", id: "get-matlab", title: "Get MATLAB", intro: "You do not need to install anything to begin." },
-  { kind: "Community", id: "practise", title: "Ask and practise", intro: "When you are stuck, someone has usually asked already." },
-  { kind: "Competition", id: "compete", title: "Compete", intro: "MathWorks runs student competitions through the year. We form teams for the ones that fit." },
+  { kind: "Onramp", id: "start", title: "Start here", intro: "Free, in the browser, with a certificate at the end." },
+  { kind: "Access", id: "get-matlab", title: "Get MATLAB", intro: "Nothing to install." },
+  { kind: "Community", id: "practise", title: "Ask and practise", intro: "Someone has usually asked already." },
+  { kind: "Competition", id: "compete", title: "Compete", intro: "We enter as teams." },
 ];
 
 export default function LearnPage() {
@@ -41,7 +41,7 @@ export default function LearnPage() {
               <p className="t-eyebrow">Learn</p>
               <h1 className="t-page mt-4">Where to start with MATLAB</h1>
               <p className="t-body mt-5">
-                The free MathWorks material we use in sessions, in the order we suggest. If you only do one thing, do MATLAB Onramp.
+                If you only do one thing, do MATLAB Onramp.
               </p>
             </Reveal>
             {groups.map((g) => (
@@ -70,11 +70,6 @@ export default function LearnPage() {
                             </span>
                           </span>
                         </a>
-                        {r.source && r.source !== r.href && (
-                          <p className="mt-1.5 pl-1">
-                            <SourceLink href={r.source} />
-                          </p>
-                        )}
                       </li>
                     ))}
                 </ul>

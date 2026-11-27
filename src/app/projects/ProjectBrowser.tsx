@@ -2,7 +2,7 @@
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useMemo, useState } from "react";
-import { ProjectCard } from "@/components/cards/ProjectCard";
+import { ProjectTile } from "@/components/home/ProjectTile";
 import { Empty } from "@/components/site/PageHeader";
 import { PillNav } from "@/components/ui/PillNav";
 import type { Project } from "@/content/site";
@@ -44,7 +44,7 @@ export function ProjectBrowser({ projects }: { projects: Project[] }) {
         </div>
       ) : (
         <LayoutGroup>
-          <motion.ul layout={!reduce} className="mt-8 grid gap-3 lg:grid-cols-12">
+          <motion.ul layout={!reduce} className="mt-10 grid gap-x-5 gap-y-14 lg:grid-cols-12">
             <AnimatePresence mode="popLayout" initial={false}>
               {shown.map((p, i) => {
                 // alternating 7/5 and 5/7 rows
@@ -61,7 +61,7 @@ export function ProjectBrowser({ projects }: { projects: Project[] }) {
                     transition={{ duration: 0.25, ease: [0.65, 0, 0.35, 1] }}
                     className={wide ? "lg:col-span-7" : "lg:col-span-5"}
                   >
-                    <ProjectCard p={p} tall={wide} />
+                    <ProjectTile p={p} large={wide} />
                   </motion.li>
                 );
               })}
