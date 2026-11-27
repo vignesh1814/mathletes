@@ -19,9 +19,28 @@ const Z_TICKS = [0, 0.5, 1];
 
 export type Look = "logo" | "surf";
 
+/** The interaction modes of MATLAB's axes toolbar. "none" is the default: hover for datatips, drag to rotate. */
+export type Tool = "none" | "datatip" | "rotate" | "pan" | "zoomin" | "zoomout";
+
+/** One-shot toolbar actions the figure can call into the scene. */
+export type SceneApi = {
+  restoreView: () => void;
+  zoomBy: (factor: number) => void;
+  exportPng: (filename: string) => void;
+  clearDatatips: () => void;
+};
+
+const ZOOM_STEP = 0.72;
+const MIN_DIST = 2.2;
+const MAX_DIST = 22;
+const MAX_PINS = 6;
+
 export type SceneOptions = {
   heightmap: Heightmap;
   look: Look;
+  tool: Tool;
+  /** filled in by the scene so the toolbar can drive it */
+  apiRef?: React.RefObject<SceneApi | null>;
   /** pointer activity over the plot */
   onInteract?: (kind: "hover" | "tap") => void;
   /** 1 = full mesh, 2 = every other sample */
@@ -87,11 +106,20 @@ function Surface({
   stride,
   reducedMotion,
   look,
+  tool,
   lookRef,
   onTip,
   onInteract,
   onPin,
-}: SceneOptions & { onTip: (t: Tip) => void; onPin: (t: Tip) => void; lookRef: LookRef }) {
+  onZoomAt,
+}: SceneOptions & {
+  onTip: (t: Tip) => void;
+  /** a click with a datatip under it (null: a click on empty space) */
+  onPin: (t: Tip) => void;
+  lookRef: LookRef;
+  /** zoom about a world-space point (null: about the view centre) */
+  onZoomAt: (p: THREE.Vector3 | null) => void;
+}) {
   const segments = Math.max(16, Math.floor((heightmap.width - 1) / stride));
   const geometry = useMemo(() => {
     const g = new THREE.PlaneGeometry(2, 2, segments, segments);
@@ -208,11 +236,21 @@ function Surface({
 
   function onMove(e: ThreeEvent<PointerEvent>, kind: "hover" | "tap") {
     const r = hit(e);
-    if (!r) {
+    if (r || tool !== "none") onInteract?.(kind);
+    if (tool === "zoomin" || tool === "zoomout") {
+      onTip(null);
+      if (kind === "tap") onZoomAt(r ? groupRef.current!.localToWorld(r.p.clone()) : null);
+      return;
+    }
+    if (tool === "rotate" || tool === "pan") {
       onTip(null);
       return;
     }
-    onInteract?.(kind);
+    if (!r) {
+      onTip(null);
+      if (kind === "tap") onPin(null);
+      return;
+    }
     // snap to the nearest mesh vertex, like MATLAB's data cursor
     const n = segments;
     const col = Math.round(((r.p.x + 1) / 2) * n);
@@ -491,35 +529,45 @@ function ScrollCamera() {
 }
 
 /** Keep the whole box in frame at any aspect ratio, preserving the view direction. */
-function FitCamera() {
+function FitCamera({ fitDistRef }: { fitDistRef: { current: number } }) {
   const { camera, size } = useThree();
   useEffect(() => {
     const aspect = size.width / Math.max(1, size.height);
     const narrow = size.width < 520;
     const d = narrow ? Math.max(7.6, 8.8 / aspect) : Math.max(7, 7.6 / aspect);
+    fitDistRef.current = d;
     camera.position.setLength(d);
     // nudge the frame right so the vertical axis labels on the left have room
     const cam = camera as THREE.PerspectiveCamera;
     // ...and lift it a little: the empty top of the axes box otherwise pushes the surface low
     cam.setViewOffset(size.width, size.height, -size.width * 0.045, narrow ? 0 : size.height * 0.06, size.width, size.height);
     cam.updateProjectionMatrix();
-  }, [camera, size.width, size.height]);
+  }, [camera, fitDistRef, size.width, size.height]);
   return null;
 }
 
-function Controls({ touch, reducedMotion }: { touch: boolean; reducedMotion: boolean }) {
+function Controls({ touch, reducedMotion, tool }: { touch: boolean; reducedMotion: boolean; tool: Tool }) {
   const ref = useRef<OrbitControlsImpl>(null);
+  const zooming = tool === "zoomin" || tool === "zoomout";
   return (
     <OrbitControls
       ref={ref}
       makeDefault
-      enableZoom={false}
-      enablePan={false}
-      enableRotate={!touch}
+      // the wheel only zooms while a zoom tool is on, so the page still scrolls normally
+      enableZoom={zooming}
+      zoomToCursor
+      zoomSpeed={0.8}
+      minDistance={MIN_DIST}
+      maxDistance={MAX_DIST}
+      enablePan={tool === "pan"}
+      screenSpacePanning
+      enableRotate={tool === "rotate" || (tool === "none" && !touch)}
+      mouseButtons={{ LEFT: tool === "pan" ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
+      touches={{ ONE: tool === "pan" ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
       enableDamping
       dampingFactor={0.06}
       rotateSpeed={0.55}
-      autoRotate={touch && !reducedMotion}
+      autoRotate={touch && !reducedMotion && tool === "none"}
       autoRotateSpeed={0.35}
       minPolarAngle={0.05}
       maxPolarAngle={1.42}
@@ -527,28 +575,142 @@ function Controls({ touch, reducedMotion }: { touch: boolean; reducedMotion: boo
   );
 }
 
+type CamMove = { pos0: THREE.Vector3; tgt0: THREE.Vector3; pos1: THREE.Vector3; tgt1: THREE.Vector3; t: number };
+
+/**
+ * Animated camera moves for the toolbar (zoom about a point, restore view) and
+ * the PNG export. Exposes them to the figure through `apiRef`.
+ */
+function CameraTools({
+  apiRef,
+  fitDistRef,
+  onClearDatatips,
+  zoomRef,
+}: {
+  apiRef?: React.RefObject<SceneApi | null>;
+  fitDistRef: { current: number };
+  onClearDatatips: () => void;
+  zoomRef: { current: (p: THREE.Vector3 | null, f: number) => void };
+}) {
+  const { camera, gl, scene, controls, invalidate } = useThree();
+  const move = useRef<CamMove | null>(null);
+
+  useEffect(() => {
+    const ctl = () => controls as unknown as OrbitControlsImpl | null;
+    const start = (pos1: THREE.Vector3, tgt1: THREE.Vector3) => {
+      const tgt0 = ctl()?.target.clone() ?? new THREE.Vector3();
+      // keep the camera within the zoom limits
+      const off = pos1.clone().sub(tgt1);
+      off.setLength(Math.min(MAX_DIST, Math.max(MIN_DIST, off.length())));
+      move.current = { pos0: camera.position.clone(), tgt0, pos1: tgt1.clone().add(off), tgt1, t: 0 };
+      invalidate();
+    };
+    const zoomAt = (p: THREE.Vector3 | null, f: number) => {
+      const tgt = ctl()?.target ?? new THREE.Vector3();
+      const anchor = p ?? tgt.clone();
+      // scale camera and target about the anchor, so the clicked point stays put on screen
+      start(anchor.clone().add(camera.position.clone().sub(anchor).multiplyScalar(f)), anchor.clone().add(tgt.clone().sub(anchor).multiplyScalar(f)));
+    };
+    zoomRef.current = zoomAt;
+    if (!apiRef) return;
+    apiRef.current = {
+      zoomBy: (f) => zoomAt(null, f),
+      restoreView: () => start(logoCamera(fitDistRef.current), new THREE.Vector3()),
+      clearDatatips: onClearDatatips,
+      exportPng: (filename) => {
+        // render now and read the buffer in the same task, so no preserveDrawingBuffer is needed
+        gl.render(scene, camera);
+        const src = gl.domElement;
+        const out = document.createElement("canvas");
+        out.width = src.width;
+        out.height = src.height;
+        const c = out.getContext("2d")!;
+        c.fillStyle = "#0d0f12";
+        c.fillRect(0, 0, out.width, out.height);
+        c.drawImage(src, 0, 0);
+        const a = document.createElement("a");
+        a.href = out.toDataURL("image/png");
+        a.download = filename;
+        a.click();
+      },
+    };
+    return () => {
+      apiRef.current = null;
+    };
+  }, [apiRef, camera, controls, fitDistRef, gl, invalidate, onClearDatatips, scene, zoomRef]);
+
+  useFrame((_, dt) => {
+    const m = move.current;
+    if (!m) return;
+    m.t = Math.min(1, m.t + dt / 0.45);
+    const e = 1 - Math.pow(1 - m.t, 3);
+    camera.position.lerpVectors(m.pos0, m.pos1, e);
+    const ctl = controls as unknown as OrbitControlsImpl | null;
+    if (ctl) {
+      ctl.target.lerpVectors(m.tgt0, m.tgt1, e);
+      ctl.update();
+    } else camera.lookAt(m.tgt1);
+    if (m.t >= 1) move.current = null;
+    invalidate();
+  });
+  return null;
+}
+
 export default function SurfaceScene(props: SceneOptions) {
   const [tip, setTip] = useState<Tip>(null);
-  const [pin, setPin] = useState<Tip>(null);
+  const [pins, setPins] = useState<NonNullable<Tip>[]>([]);
   const lookRef = useRef(0);
+  const fitDistRef = useRef(7.4);
+  const zoomRef = useRef<(p: THREE.Vector3 | null, f: number) => void>(() => {});
   const cam = useMemo(() => logoCamera(7.4), []);
+  const { tool } = props;
+
+  // leaving a tool hides its preview tip
+  const [shownTool, setShownTool] = useState(tool);
+  if (shownTool !== tool) {
+    setShownTool(tool);
+    setTip(null);
+  }
+
+  const onPin = (t: Tip) => {
+    if (!t) {
+      // a click on empty space clears the datatips, as in MATLAB
+      setPins([]);
+      return;
+    }
+    // the default mode keeps one pinned tip; the datatip tool collects several
+    setPins((ps) => (tool === "datatip" ? [...ps, t].slice(-MAX_PINS) : [t]));
+  };
+  const clearDatatips = useMemo(() => () => setPins([]), []);
+  const zoomAt = (p: THREE.Vector3 | null) => zoomRef.current(p, tool === "zoomout" ? 1 / ZOOM_STEP : ZOOM_STEP);
+
+  const grabbing = tool === "rotate" || tool === "pan";
   return (
     <Canvas
       dpr={[1, props.stride > 1 ? 1.5 : 2]}
       camera={{ position: cam.toArray(), fov: 30, near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      style={{ touchAction: "pan-y" }}
+      style={{
+        // while a drag tool is on, a finger drags the plot instead of scrolling the page
+        touchAction: grabbing ? "none" : "pan-y",
+        cursor: { none: "default", datatip: "crosshair", rotate: "grab", pan: "move", zoomin: "zoom-in", zoomout: "zoom-out" }[tool],
+      }}
       frameloop={props.reducedMotion ? "demand" : "always"}
+      onPointerMissed={() => {
+        if (tool === "datatip") setPins([]);
+        if (tool === "zoomin" || tool === "zoomout") zoomAt(null);
+      }}
     >
       <Float enabled={!props.reducedMotion}>
-        <Surface {...props} lookRef={lookRef} onTip={setTip} onPin={setPin} />
+        <Surface {...props} lookRef={lookRef} onTip={setTip} onPin={onPin} onZoomAt={zoomAt} />
         <Axes lookRef={lookRef} />
         <Datatip tip={tip} />
-        {pin && pin !== tip && <Datatip tip={pin} pinned />}
+        {pins.map((p, i) => p !== tip && <Datatip key={`${p.row}-${p.col}-${i}`} tip={p} pinned />)}
       </Float>
-      <FitCamera />
+      <FitCamera fitDistRef={fitDistRef} />
+      <CameraTools apiRef={props.apiRef} fitDistRef={fitDistRef} onClearDatatips={clearDatatips} zoomRef={zoomRef} />
       <ScrollCamera />
-      <Controls touch={props.touch} reducedMotion={props.reducedMotion} />
+      <Controls touch={props.touch} reducedMotion={props.reducedMotion} tool={tool} />
       <FirstFrame onReady={props.onReady} />
     </Canvas>
   );

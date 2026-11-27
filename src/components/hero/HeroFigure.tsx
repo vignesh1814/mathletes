@@ -7,7 +7,8 @@ import { loadHeightmap, type Heightmap } from "@/lib/heightmap";
 import { POSTER_URL } from "./assets";
 import { Colorbar } from "./Colorbar";
 import { heroScroll } from "./scroll";
-import type { Look } from "./SurfaceScene";
+import type { Look, SceneApi, Tool } from "./SurfaceScene";
+import { AxesToolbar, TOOL_HINT } from "./AxesToolbar";
 
 const SurfaceScene = dynamic(() => import("./SurfaceScene"), { ssr: false });
 
@@ -71,6 +72,23 @@ export function HeroFigure() {
     setLook(l);
   };
 
+  // MATLAB's axes toolbar: a mode (datatip, rotate, pan, zoom) plus one-shot actions
+  const [tool, setTool] = useState<Tool>("none");
+  const api = useRef<SceneApi | null>(null);
+  const pickTool = (t: Tool) => {
+    const next = t === tool ? "none" : t;
+    setTool(next);
+    if (next !== "none") choose("surf");
+  };
+  useEffect(() => {
+    if (tool === "none") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTool("none");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tool]);
+
   // once scrolling starts, the figure is a plot (it ends as a contour map)
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => heroScroll.subscribe((p) => setScrolled(p > 0.02)), []);
@@ -81,6 +99,8 @@ export function HeroFigure() {
   return (
     <figure
       data-look={shownLook}
+      // while a zoom tool is on, the wheel zooms the plot instead of scrolling the page
+      data-lenis-prevent={tool === "zoomin" || tool === "zoomout" ? "" : undefined}
       className="group/fig relative flex h-full w-full flex-col border-y border-[var(--line)] bg-[var(--figure)] lg:border-y-0 lg:border-l"
     >
       <figcaption className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-3 py-1.5 font-mono text-[11px] text-[var(--muted)]">
@@ -125,6 +145,8 @@ export function HeroFigure() {
               <SurfaceScene
                 heightmap={hm}
                 look={shownLook}
+                tool={tool}
+                apiRef={api}
                 onInteract={onInteract}
                 stride={env.lowPower ? 2 : 1}
                 reducedMotion={env.reducedMotion}
@@ -133,9 +155,27 @@ export function HeroFigure() {
               />
             </div>
           )}
-          <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-[11px] text-[var(--muted)] transition-opacity duration-700 group-data-[look=surf]/fig:opacity-0">
-            {env?.touch ? "tap for a datatip" : "hover for values · click to pin · drag to turn"}
-          </p>
+          {live && ready && (
+            <AxesToolbar
+              tool={tool}
+              touch={!!env?.touch}
+              onTool={pickTool}
+              onExport={() => api.current?.exportPng("mathletes-figure1.png")}
+              onRestore={() => {
+                api.current?.restoreView();
+                api.current?.clearDatatips();
+              }}
+            />
+          )}
+          {tool === "none" ? (
+            <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-[11px] text-[var(--muted)] transition-opacity duration-700 group-data-[look=surf]/fig:opacity-0">
+              {env?.touch ? "tap for a datatip" : "hover for values · click to pin · drag to turn"}
+            </p>
+          ) : (
+            <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-[11px] text-[var(--fg-2)]">
+              {TOOL_HINT[tool]} <span className="text-[var(--muted)]">· esc to exit</span>
+            </p>
+          )}
         </div>
         <div className="flex w-12 shrink-0 py-8 pr-1 transition-opacity duration-700 group-data-[look=logo]/fig:opacity-0 sm:w-16 sm:py-10 sm:pr-3">
           <Colorbar max={1} />
