@@ -5,7 +5,7 @@ import { Html, OrbitControls } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { PARULA_256 } from "@/lib/parula";
+import { PARULA_256, parulaAt } from "@/lib/parula";
 import { sampleHeight, type Heightmap } from "@/lib/heightmap";
 import { MAX_RIPPLES, fragmentShader, vertexShader } from "./shaders";
 import { heroScroll } from "./scroll";
@@ -78,7 +78,7 @@ function makeParulaTexture() {
   return tex;
 }
 
-type Tip = { x: number; y: number; z: number; pos: THREE.Vector3 } | null;
+type Tip = { x: number; y: number; z: number; pos: THREE.Vector3; row: number; col: number } | null;
 
 type LookRef = { current: number };
 
@@ -90,7 +90,8 @@ function Surface({
   lookRef,
   onTip,
   onInteract,
-}: SceneOptions & { onTip: (t: Tip) => void; lookRef: LookRef }) {
+  onPin,
+}: SceneOptions & { onTip: (t: Tip) => void; onPin: (t: Tip) => void; lookRef: LookRef }) {
   const segments = Math.max(16, Math.floor((heightmap.width - 1) / stride));
   const geometry = useMemo(() => {
     const g = new THREE.PlaneGeometry(2, 2, segments, segments);
@@ -212,7 +213,19 @@ function Surface({
       return;
     }
     onInteract?.(kind);
-    onTip({ x: r.p.x, y: -r.p.z, z: r.h, pos: new THREE.Vector3(r.p.x, r.h * AMP, r.p.z) });
+    // snap to the nearest mesh vertex, like MATLAB's data cursor
+    const n = segments;
+    const col = Math.round(((r.p.x + 1) / 2) * n);
+    const row = Math.round(((r.p.z + 1) / 2) * n);
+    const sx = (col / n) * 2 - 1;
+    const sz = (row / n) * 2 - 1;
+    const sh = sampleHeight(heightmap, (sx + 1) / 2, (sz + 1) / 2);
+    const tip =
+      sh >= 0
+        ? { x: sx, y: -sz, z: sh, pos: new THREE.Vector3(sx, sh * AMP, sz), row: row + 1, col: col + 1 }
+        : { x: r.p.x, y: -r.p.z, z: r.h, pos: new THREE.Vector3(r.p.x, r.h * AMP, r.p.z), row: row + 1, col: col + 1 };
+    onTip(tip);
+    if (kind === "tap") onPin(tip);
     if (reducedMotion) return;
     const now = clock.current;
     const last = lastEmit.current;
@@ -411,18 +424,27 @@ function Float({ children, enabled }: { children: React.ReactNode; enabled: bool
   return <group ref={ref}>{children}</group>;
 }
 
-function Datatip({ tip }: { tip: Tip }) {
+/** A MATLAB-style datatip: white box, dark text, a square marker on the vertex, and the colour it maps to. */
+function Datatip({ tip, pinned = false }: { tip: Tip; pinned?: boolean }) {
   if (!tip) return null;
+  const [r, g, b] = parulaAt(tip.z);
+  const rgb = `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`;
   return (
-    <Html position={tip.pos} zIndexRange={[5, 2]} style={{ pointerEvents: "none" }}>
-      <div className="relative -translate-y-full translate-x-2 whitespace-nowrap pb-2">
-        <div className="border border-[var(--line-strong)] bg-[var(--panel)]/95 px-2 py-1.5 font-mono text-[11px] leading-[1.45] text-[var(--fg)] shadow-[0_8px_24px_rgba(0,0,0,.5)]">
-          <div><span className="text-[var(--muted)]">X</span> {tip.x.toFixed(3)}</div>
-          <div><span className="text-[var(--muted)]">Y</span> {tip.y.toFixed(3)}</div>
-          <div><span className="text-[var(--muted)]">Z</span> {tip.z.toFixed(3)}</div>
+    <Html position={tip.pos} zIndexRange={pinned ? [6, 3] : [5, 2]} style={{ pointerEvents: "none" }}>
+      <div className="relative -translate-y-full translate-x-2.5 whitespace-nowrap pb-2.5">
+        <div className="rounded-[2px] border border-[#3c3c3c] bg-white/95 px-2 py-1.5 font-mono text-[11px] leading-[1.5] text-[#1a1a1a] shadow-[0_6px_20px_rgba(0,0,0,.45)]">
+          <div>X <b className="font-semibold">{tip.x.toFixed(4)}</b></div>
+          <div>Y <b className="font-semibold">{tip.y.toFixed(4)}</b></div>
+          <div>Z <b className="font-semibold">{tip.z.toFixed(4)}</b></div>
+          <div className="mt-0.5 flex items-center gap-1.5 border-t border-black/10 pt-0.5">
+            Index <b className="font-semibold">[{tip.row} {tip.col}]</b>
+            <span className="ml-auto inline-block h-2.5 w-2.5 border border-black/40" style={{ background: rgb }} />
+          </div>
         </div>
+        {/* the leader from box to marker */}
+        <span className="absolute bottom-0 left-[-10px] h-[11px] w-px origin-bottom rotate-[-42deg] bg-white/80" />
       </div>
-      <div className="absolute -left-[3px] -top-[3px] h-[6px] w-[6px] border border-black bg-[var(--fg)]" />
+      <div className={`absolute -left-[4px] -top-[4px] h-[8px] w-[8px] border border-black ${pinned ? "bg-[#f9fb0e]" : "bg-white"}`} />
     </Html>
   );
 }
@@ -507,6 +529,7 @@ function Controls({ touch, reducedMotion }: { touch: boolean; reducedMotion: boo
 
 export default function SurfaceScene(props: SceneOptions) {
   const [tip, setTip] = useState<Tip>(null);
+  const [pin, setPin] = useState<Tip>(null);
   const lookRef = useRef(0);
   const cam = useMemo(() => logoCamera(7.4), []);
   return (
@@ -518,9 +541,10 @@ export default function SurfaceScene(props: SceneOptions) {
       frameloop={props.reducedMotion ? "demand" : "always"}
     >
       <Float enabled={!props.reducedMotion}>
-        <Surface {...props} lookRef={lookRef} onTip={setTip} />
+        <Surface {...props} lookRef={lookRef} onTip={setTip} onPin={setPin} />
         <Axes lookRef={lookRef} />
-        {props.look === "surf" && <Datatip tip={tip} />}
+        <Datatip tip={tip} />
+        {pin && pin !== tip && <Datatip tip={pin} pinned />}
       </Float>
       <FitCamera />
       <ScrollCamera />

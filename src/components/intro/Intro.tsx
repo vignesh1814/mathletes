@@ -2,11 +2,13 @@
 
 import { animate } from "motion/react";
 import { useEffect, useRef } from "react";
+import { POSTER_H, POSTER_LOGO, POSTER_URL, POSTER_W } from "@/components/hero/assets";
 
 /**
- * First-visit intro. The club mark assembles in the middle of the screen, the
- * wordmark rises in, then the whole lockup glides into the header logo and the
- * page underneath fades up.
+ * First-visit intro. The L-shaped membrane (the logo surface) is plotted in the
+ * middle of the screen, bottom to top behind a parula scan line, the wordmark
+ * rises under it, then the surface glides into its place in the hero figure and
+ * the page fades up around it. Off the home page it shrinks into the header logo.
  *
  * Shown once per tab session, never under reduced motion. Whether it runs is
  * decided before paint by INTRO_SCRIPT (in <head>), which sets html[data-intro];
@@ -32,19 +34,31 @@ const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const EASE_INOUT = [0.65, 0, 0.35, 1] as const;
 const WORD = "Mathletes";
 
+/** The box an `object-contain` image of the poster fills inside `r`. */
+function containedPoster(r: DOMRect) {
+  const s = Math.min(r.width / POSTER_W, r.height / POSTER_H);
+  const w = POSTER_W * s;
+  const h = POSTER_H * s;
+  return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+}
+
+function visible(r: { left: number; top: number; width: number; height: number }) {
+  return r.width > 0 && r.top < innerHeight && r.top + r.height > 0;
+}
+
 export function Intro() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const lockupRef = useRef<HTMLDivElement>(null);
+  const plotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const html = document.documentElement;
     if (!html.hasAttribute("data-intro")) return;
     const root = rootRef.current;
-    const lockup = lockupRef.current;
-    if (!root || !lockup) return;
+    const plot = plotRef.current;
+    if (!root || !plot) return;
 
     let stopped = false;
-    const running: { stop: () => void; complete?: () => void }[] = [];
+    const running: { stop: () => void }[] = [];
     const run = <T extends { stop: () => void }>(a: T) => {
       running.push(a);
       return a;
@@ -58,6 +72,7 @@ export function Intro() {
         sessionStorage.setItem(INTRO_KEY, "1");
       } catch {}
       html.removeAttribute("data-intro");
+      html.removeAttribute("data-intro-reveal");
       html.setAttribute("data-intro-done", "");
     };
 
@@ -67,65 +82,69 @@ export function Intro() {
       run(animate(root, { opacity: 0 }, { duration: 0.25 })).then(finish);
     };
 
-    const quads = [...root.querySelectorAll<HTMLElement>("[data-q]")];
+    const img = plot.querySelector<HTMLElement>("[data-img]")!;
+    const scan = plot.querySelector<HTMLElement>("[data-scan]")!;
+    const glow = root.querySelector<HTMLElement>("[data-glow]")!;
     const letters = [...root.querySelectorAll<HTMLElement>("[data-l]")];
     const sub = root.querySelector<HTMLElement>("[data-sub]")!;
-    const rule = root.querySelector<HTMLElement>("[data-rule]")!;
-    const mark = root.querySelector<HTMLElement>("[data-mark]")!;
+    const word = root.querySelector<HTMLElement>("[data-word]")!;
+
+    const { y0, y1 } = POSTER_LOGO;
+    const pct = (f: number) => `${(f * 100).toFixed(1)}%`;
 
     (async () => {
-      // 1. the four parula tiles fly in from the corners and lock together
-      const from = [
-        { x: -46, y: -46 },
-        { x: 46, y: -46 },
-        { x: -46, y: 46 },
-        { x: 46, y: 46 },
-      ];
-      quads.forEach((q, i) => {
-        run(
-          animate(
-            q,
-            { opacity: [0, 1], x: [from[i].x, 0], y: [from[i].y, 0], scale: [0.4, 1], rotate: [i % 2 ? 90 : -90, 0] },
-            { type: "spring", stiffness: 260, damping: 22, delay: 0.12 + i * 0.07 },
-          ),
-        );
-      });
-      run(animate(mark, { rotate: [-45, 0] }, { duration: 0.9, ease: EASE_OUT, delay: 0.1 }));
-      await wait(620);
+      // 1. plot the surface: a parula scan line sweeps up and the membrane appears behind it
+      run(animate(plot, { opacity: [0, 1], scale: [0.86, 1], rotate: [-8, 0], y: [24, 0] }, { duration: 1.3, ease: EASE_OUT }));
+      run(animate(glow, { opacity: [0, 1], scale: [0.6, 1] }, { duration: 1.4, ease: EASE_OUT, delay: 0.2 }));
+      run(
+        animate(
+          img,
+          { clipPath: [`inset(${pct(y1)} 0% 0% 0%)`, `inset(${pct(y0 - 0.02)} 0% 0% 0%)`] },
+          { duration: 1.1, ease: EASE_INOUT, delay: 0.1 },
+        ),
+      );
+      run(animate(scan, { top: [pct(y1), pct(y0 - 0.02)], opacity: [0, 1, 1, 0] }, { duration: 1.1, ease: EASE_INOUT, delay: 0.1 }));
+      await wait(700);
       if (stopped) return;
 
-      // 2. wordmark rises in letter by letter, then the subtitle and a parula rule
+      // 2. wordmark rises in letter by letter, then the subtitle
       letters.forEach((l, i) =>
         run(animate(l, { y: ["105%", "0%"], opacity: [0, 1] }, { duration: 0.6, ease: EASE_OUT, delay: i * 0.035 })),
       );
-      run(animate(rule, { scaleX: [0, 1] }, { duration: 0.8, ease: EASE_INOUT, delay: 0.25 }));
-      run(animate(sub, { opacity: [0, 1], y: [6, 0] }, { duration: 0.5, ease: EASE_OUT, delay: 0.4 }));
-      await wait(1100);
+      run(animate(sub, { opacity: [0, 1], y: [6, 0] }, { duration: 0.5, ease: EASE_OUT, delay: 0.35 }));
+      await wait(1150);
       if (stopped) return;
+      img.style.clipPath = "none";
 
-      // 3. glide the lockup into the header logo (FLIP on the whole group)
-      // Scale about the lockup's top-left so the big mark lands exactly on the header mark;
-      // the wordmark follows because both lockups share the same proportions.
-      const target = document.querySelector<HTMLElement>("[data-brand-mark]");
-      run(animate([sub, rule], { opacity: 0 }, { duration: 0.25 }));
-      if (target && target.getBoundingClientRect().width > 0) {
-        const L = lockup.getBoundingClientRect();
-        const a = mark.getBoundingClientRect();
-        const b = target.getBoundingClientRect();
-        const s = b.width / a.width;
-        const x = b.left - L.left - s * (a.left - L.left);
-        const y = b.top - L.top - s * (a.top - L.top);
-        run(animate(lockup, { x, y, scale: s }, { duration: 0.8, ease: EASE_INOUT }));
+      // 3. glide the plot to where it lives (FLIP). On the home page that is the hero figure,
+      // whose poster is the same image, so it lands pixel for pixel; elsewhere, the header logo.
+      run(animate([word, sub, glow], { opacity: 0, y: -10 }, { duration: 0.35, ease: EASE_OUT }));
+      const L = plot.getBoundingClientRect();
+      const art = document.querySelector<HTMLElement>("[data-hero-art]");
+      const mark = document.querySelector<HTMLElement>("[data-brand-mark]");
+      const hero = art ? containedPoster(art.getBoundingClientRect()) : null;
+      if (hero && visible(hero)) {
+        const s = hero.width / L.width;
+        run(animate(plot, { x: hero.left - L.left, y: hero.top - L.top, scale: s }, { duration: 0.95, ease: EASE_INOUT }));
+      } else if (mark && visible(mark.getBoundingClientRect())) {
+        // fit the logo region of the poster onto the header mark, then let it dissolve
+        const b = mark.getBoundingClientRect();
+        const { x0, x1 } = POSTER_LOGO;
+        const s = b.width / ((x1 - x0) * L.width);
+        const x = b.left - L.left - s * x0 * L.width;
+        const y = b.top - L.top - s * y0 * L.height;
+        run(animate(plot, { x, y, scale: s }, { duration: 0.9, ease: EASE_INOUT }));
+        run(animate(plot, { opacity: 0 }, { duration: 0.3, delay: 0.65 }));
       } else {
-        run(animate(lockup, { opacity: 0, scale: 0.96 }, { duration: 0.5, ease: EASE_OUT }));
+        run(animate(plot, { opacity: 0, scale: 0.96 }, { duration: 0.5, ease: EASE_OUT }));
       }
-      // backdrop lifts while the logo travels, revealing the page
-      await wait(250);
+      // backdrop lifts while the plot travels, revealing the page
+      await wait(300);
       if (stopped) return;
       html.setAttribute("data-intro-reveal", "");
       await run(animate(root, { backgroundColor: "rgba(11,12,16,0)" }, { duration: 0.65, ease: EASE_OUT }));
       if (stopped) return;
-      await wait(20);
+      await wait(40);
       finish();
     })();
 
@@ -147,15 +166,14 @@ export function Intro() {
 
   return (
     <div ref={rootRef} className="intro" aria-hidden>
-      <div className="flex flex-col items-center">
-        {/* the header logo scaled by --k (5 on desktop, 3 on phones): same proportions, so the FLIP lands exactly */}
-        <div ref={lockupRef} className="intro-lockup">
-          <span data-mark className="intro-mark">
-            <span data-q className="intro-q-tl bg-[var(--p-indigo)] opacity-0" />
-            <span data-q className="intro-q-tr bg-[var(--p-teal)] opacity-0" />
-            <span data-q className="intro-q-bl bg-[var(--p-blue)] opacity-0" />
-            <span data-q className="intro-q-br bg-[var(--p-yellow)] opacity-0" />
-          </span>
+      <div className="intro-stage">
+        <span data-glow className="intro-glow opacity-0" />
+        <div ref={plotRef} className="intro-plot relative opacity-0">
+          {/* eslint-disable-next-line @next/next/no-img-element -- must be the exact poster file, unresized */}
+          <img data-img src={POSTER_URL} alt="" width={POSTER_W} height={POSTER_H} draggable={false} style={{ clipPath: "inset(100% 0% 0% 0%)" }} />
+          <span data-scan className="parula-stripe absolute inset-x-[18%] block h-[2px] opacity-0 shadow-[0_0_18px_rgba(250,200,60,.6)]" />
+        </div>
+        <div data-word className="relative">
           <span className="intro-word">
             {WORD.split("").map((c, i) => (
               <span key={i} data-l className="inline-block opacity-0">
@@ -163,11 +181,10 @@ export function Intro() {
               </span>
             ))}
           </span>
+          <p data-sub className="mt-4 text-center font-mono text-[12px] tracking-[0.04em] text-[var(--muted)] opacity-0">
+            MATLAB Student Ambassador club · VNRVJIET
+          </p>
         </div>
-        <span data-rule className="parula-stripe mt-8 block h-[2px] w-[min(520px,70vw)] origin-left scale-x-0" />
-        <p data-sub className="mt-4 font-mono text-[12px] tracking-[0.04em] text-[var(--muted)] opacity-0">
-          MATLAB Student Ambassador club · VNRVJIET
-        </p>
       </div>
     </div>
   );

@@ -16,14 +16,16 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <Container className="pb-12 pt-16 sm:pt-24">
+    <Container className="pb-14 pt-20 sm:pb-20 sm:pt-32">
       <Reveal>
         <p className="t-eyebrow">{eyebrow}</p>
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
-          <h1 className="t-page max-w-[18ch]">{title}</h1>
-          {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-        </div>
-        {lede && <div className="t-body mt-5">{lede}</div>}
+        <h1 className="t-page mt-6 max-w-[14ch]">{title}</h1>
+        {(lede || actions) && (
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            {lede && <div className="t-lede">{lede}</div>}
+            {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+          </div>
+        )}
       </Reveal>
     </Container>
   );
@@ -36,6 +38,7 @@ export function Section({
   children,
   id,
   className = "",
+  aside,
 }: {
   eyebrow?: string;
   title?: string;
@@ -43,15 +46,20 @@ export function Section({
   children?: React.ReactNode;
   id?: string;
   className?: string;
+  /** a link or button set on the right of the heading */
+  aside?: React.ReactNode;
 }) {
   return (
-    <section id={id} className={`scroll-mt-24 py-16 sm:py-24 ${className}`}>
+    <section id={id} className={`scroll-mt-24 py-20 sm:py-32 ${className}`}>
       <Container>
         {(eyebrow || title) && (
-          <Reveal className="mb-8">
-            {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
-            {title && <h2 className="t-h2 mt-3">{title}</h2>}
-            {lede && <div className="t-body mt-3">{lede}</div>}
+          <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-6 sm:mb-14">
+            <div>
+              {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
+              {title && <h2 className="t-display mt-4 max-w-[16ch]">{title}</h2>}
+              {lede && <div className="t-lede mt-5">{lede}</div>}
+            </div>
+            {aside}
           </Reveal>
         )}
         {children}

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadHeightmap, type Heightmap } from "@/lib/heightmap";
+import { POSTER_URL } from "./assets";
 import { Colorbar } from "./Colorbar";
 import { heroScroll } from "./scroll";
 import type { Look } from "./SurfaceScene";
@@ -12,7 +13,6 @@ const SurfaceScene = dynamic(() => import("./SurfaceScene"), { ssr: false });
 
 const ASSET_BASE = process.env.NEXT_PUBLIC_ASSET_BASE ?? "";
 const HEIGHTMAP_URL = process.env.NEXT_PUBLIC_HEIGHTMAP_URL ?? `${ASSET_BASE}/hero/heightmap.bin`;
-const POSTER_URL = `${ASSET_BASE}/hero/poster.webp`;
 // Swap these when the club logo replaces the placeholder (see README).
 const CAPTION = { logo: "logo", surf: "surf(membrane(1))" } as const;
 const IDLE_MS = 5000;
@@ -109,7 +109,7 @@ export function HeroFigure() {
       </figcaption>
 
       <div className="relative flex min-h-0 flex-1">
-        <div className="relative min-h-0 flex-1">
+        <div data-hero-art className="relative min-h-0 flex-1">
           {/* poster underneath: shown while loading, and as the fallback */}
           <Image
             src={POSTER_URL}
@@ -134,7 +134,7 @@ export function HeroFigure() {
             </div>
           )}
           <p className="pointer-events-none absolute bottom-3 left-3 font-mono text-[11px] text-[var(--muted)] transition-opacity duration-700 group-data-[look=surf]/fig:opacity-0">
-            {env?.touch ? "tap the surface" : "hover to plot it, drag to turn"}
+            {env?.touch ? "tap for a datatip" : "hover for values · click to pin · drag to turn"}
           </p>
         </div>
         <div className="flex w-12 shrink-0 py-8 pr-1 transition-opacity duration-700 group-data-[look=logo]/fig:opacity-0 sm:w-16 sm:py-10 sm:pr-3">

@@ -1,130 +1,195 @@
 import Link from "next/link";
-import { EventRow } from "@/components/cards/EventRow";
-import { ProjectCard } from "@/components/cards/ProjectCard";
-import { ContourBand } from "@/components/hero/ContourBand";
 import { HeroFigure } from "@/components/hero/HeroFigure";
 import { HeroScroll } from "@/components/hero/HeroScroll";
-import { Empty, Section } from "@/components/site/PageHeader";
+import { ProjectTile } from "@/components/home/ProjectTile";
+import { BigCta } from "@/components/site/BigCta";
+import { Container } from "@/components/site/PageHeader";
 import { ButtonLink, TextLink } from "@/components/ui/Button";
+import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
-import { Stats } from "@/components/ui/Stats";
-import { college, events, projects, resources } from "@/content/site";
+import { eventPhotos, personPhoto, scenes } from "@/content/photos";
+import { college, events, projects, resources, team } from "@/content/site";
 
 export const revalidate = 3600;
 
+const TZ = "Asia/Kolkata";
+const dayMonth = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: TZ });
+
 export default function Home() {
   const today = new Date().toISOString().slice(0, 10);
-  const next = events.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
-  const ordered = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.year - a.year);
-  const [featured, ...rest] = ordered;
+  const next = events.filter((e) => e.date >= today && !e.external).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const shown = [...projects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.year - a.year).slice(0, 3);
+  const faces = team.filter((p) => p.role !== "alumni");
+  const onramps = resources.filter((r) => r.kind === "Onramp").length;
 
   return (
     <>
       <HeroScroll targetId="hero" />
-      {/* landing layer: MATLAB figure */}
+
+      {/* 1. hero: name on the left, the logo surface on the right */}
       <section id="hero" className="relative">
         <div className="grid grid-cols-1 lg:min-h-[calc(100svh-66px)] lg:grid-cols-2">
-          {/* left half: copy, aligned to the 1200px content column */}
-          <div className="relative z-10 flex flex-col justify-between px-4 pb-8 pt-12 sm:px-8 lg:ml-auto lg:w-full lg:max-w-[600px] lg:pb-10 lg:pr-10 lg:pt-16">
-            <div>
-              <p className="intro-rise font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--muted)]" style={{ transitionDelay: "60ms" }}>
-                MATLAB Student Ambassador club
-                <span className="mx-2 text-[var(--line-strong)]">/</span>
-                {college.short}
-              </p>
-              <h1 className="t-hero intro-rise mt-6" style={{ transitionDelay: "120ms" }}>
-                Mathletes
-              </h1>
-              <p className="intro-rise mt-6 max-w-[30rem] text-[17px] leading-[1.55] text-[var(--fg-2)]" style={{ transitionDelay: "200ms" }}>
-                We learn MATLAB by using it. Workshops, member projects and contests, run by students for any branch and any year.
-              </p>
-              <div className="intro-rise mt-9 flex flex-wrap items-center gap-3" style={{ transitionDelay: "280ms" }}>
-                <ButtonLink href="/join" arrow>
-                  Join Mathletes
-                </ButtonLink>
-                <ButtonLink href="/projects" variant="secondary">
-                  See member projects
-                </ButtonLink>
-              </div>
+          <div className="relative z-10 flex flex-col justify-center px-4 pb-12 pt-16 sm:px-8 lg:ml-auto lg:w-full lg:max-w-[600px] lg:pb-24 lg:pr-10">
+            <p className="t-eyebrow intro-rise" style={{ transitionDelay: "60ms" }}>
+              MATLAB Student Ambassador club · {college.short}
+            </p>
+            <h1 className="t-hero intro-rise mt-7" style={{ transitionDelay: "120ms" }}>
+              Mathletes
+            </h1>
+            <p className="t-lede intro-rise mt-7 max-w-[26rem]" style={{ transitionDelay: "200ms" }}>
+              Learn MATLAB by building real things, with people who like maths as much as you do.
+            </p>
+            <div className="intro-rise mt-10 flex flex-wrap gap-3" style={{ transitionDelay: "280ms" }}>
+              <ButtonLink href="/join" arrow>
+                Join the club
+              </ButtonLink>
+              <ButtonLink href="/projects" variant="secondary">
+                See what we build
+              </ButtonLink>
             </div>
-            <dl className="intro-rise mt-12 hidden max-w-[26rem] border-t border-[var(--line)] pt-4 font-mono text-[12px] leading-[1.6] text-[var(--muted)] lg:block" style={{ transitionDelay: "360ms" }}>
-              <dt className="text-[var(--fg)]">Fig. 1</dt>
-              <dd>The first eigenfunction of the L-shaped membrane, the surface behind the MathWorks logo. Hover it for values, drag to turn it, scroll to flatten it.</dd>
-            </dl>
           </div>
-          {/* right half: the figure, full bleed to the viewport edge */}
           <div className="relative aspect-square w-full lg:aspect-auto">
             <HeroFigure />
           </div>
         </div>
       </section>
-      <ContourBand />
 
-      {/* product layer */}
-      <Section className="!pt-10">
-        <Stats
-          items={[
-            { value: college.branches.length, label: "Branches you can join from" },
-            { value: resources.filter((r) => r.kind === "Onramp").length, label: "Free Onramps we run sessions on" },
-            { value: projects.length, label: "Member projects on the site" },
-          ]}
-        />
-      </Section>
+      {/* 2. one sentence, said big */}
+      <section className="pb-16 pt-28 sm:pb-24 sm:pt-40">
+        <Container>
+          <Reveal>
+            <p className="t-display max-w-[20ch]">
+              Every week we open laptops, pick a problem, <span className="text-[var(--muted)]">and leave with something that works.</span>
+            </p>
+          </Reveal>
+        </Container>
+      </section>
 
-      <Section eyebrow="Projects" title="Built by members" className="!pt-0">
-        {featured ? (
-          <div className="grid gap-3 lg:grid-cols-12">
-            <Reveal className="lg:col-span-7 [&>*]:h-full">
-              <ProjectCard p={featured} tall />
-            </Reveal>
-            <div className="grid gap-3 lg:col-span-5">
-              {rest.slice(0, 2).map((p, i) => (
-                <Reveal key={p.slug} delay={0.05 * (i + 1)}>
-                  <ProjectCard p={p} />
+      {/* 3. photos of sessions */}
+      <section aria-label="Club sessions" className="px-4 sm:px-8">
+        <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12 lg:grid-rows-[260px_260px]">
+          <Reveal className="col-span-2 lg:col-span-7 lg:row-span-2">
+            <Shot photo={scenes.workshop} label="Weekly sessions" className="aspect-[4/3] lg:aspect-auto lg:h-full" big />
+          </Reveal>
+          <Reveal className="lg:col-span-5" delay={0.06}>
+            <Shot photo={scenes.lab} label="Lab builds" className="aspect-square sm:aspect-[4/3] lg:aspect-auto lg:h-full" />
+          </Reveal>
+          <Reveal className="lg:col-span-5" delay={0.12}>
+            <Shot photo={scenes.hackathon} label="Contests" className="aspect-square sm:aspect-[4/3] lg:aspect-auto lg:h-full" />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 4. three numbers, no boxes */}
+      <section className="py-24 sm:py-32">
+        <Container>
+          <dl className="grid gap-10 sm:grid-cols-3 sm:gap-6">
+            {[
+              [String(college.branches.length), "branches, all welcome"],
+              [String(onramps), "free MathWorks courses we teach"],
+              ["₹0", "to join, ever"],
+            ].map(([n, l], i) => (
+              <Reveal key={l} delay={i * 0.06} className="border-t border-[var(--border)] pt-6">
+                <dd className="text-[clamp(56px,7vw,96px)] font-[760] leading-none tracking-[-0.05em] [font-stretch:110%]">{n}</dd>
+                <dt className="mt-3 text-[15px] text-[var(--muted)]">{l}</dt>
+              </Reveal>
+            ))}
+          </dl>
+        </Container>
+      </section>
+
+      {/* 5. projects */}
+      <section className="pb-24 sm:pb-36">
+        <Container>
+          <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-14">
+            <h2 className="t-display">Built by members</h2>
+            <TextLink href="/projects">All projects</TextLink>
+          </Reveal>
+          <div className="grid gap-x-5 gap-y-12 lg:grid-cols-12">
+            {shown[0] && (
+              <Reveal className="lg:col-span-7">
+                <ProjectTile p={shown[0]} large />
+              </Reveal>
+            )}
+            <div className="grid gap-y-12 sm:grid-cols-2 sm:gap-x-5 lg:col-span-5 lg:grid-cols-1">
+              {shown.slice(1).map((p, i) => (
+                <Reveal key={p.slug} delay={0.06 * (i + 1)}>
+                  <ProjectTile p={p} />
                 </Reveal>
               ))}
             </div>
           </div>
-        ) : (
-          <Empty title="No projects yet">The first member projects will appear here.</Empty>
-        )}
-        <div className="mt-6">
-          <TextLink href="/projects">All projects</TextLink>
-        </div>
-      </Section>
+        </Container>
+      </section>
 
-      <Section eyebrow="Events" title="Coming up" className="!pt-0">
-        {next.length ? (
-          <ul className="grid gap-2">
-            {next.map((e) => (
-              <EventRow key={e.slug} e={e} />
-            ))}
-          </ul>
-        ) : (
-          <Empty title="Nothing scheduled right now">New sessions are announced on the events page first.</Empty>
-        )}
-        <div className="mt-6">
-          <TextLink href="/events">All events</TextLink>
-        </div>
-      </Section>
+      {/* 6. the next session, as a poster */}
+      {next && (
+        <section className="px-4 sm:px-8">
+          <Reveal className="mx-auto max-w-[1400px]">
+            <Link href="/events" className="zoom-on-hover group relative block overflow-hidden rounded-3xl">
+              <Photo photo={scenes[eventPhotos[next.kind]]} width={1600} className="absolute inset-0" />
+              <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,12,16,.92)_0%,rgba(11,12,16,.7)_45%,rgba(11,12,16,.15)_100%)]" />
+              <div className="relative flex min-h-[440px] flex-col justify-between p-6 sm:min-h-[520px] sm:p-12">
+                <p className="t-eyebrow text-white/70">Next session</p>
+                <div>
+                  <p className="text-[clamp(64px,10vw,150px)] font-[780] leading-[0.85] tracking-[-0.05em] [font-stretch:115%]">
+                    {dayMonth.format(new Date(`${next.date}T00:00:00+05:30`))}
+                  </p>
+                  <h2 className="mt-6 max-w-[22ch] text-[clamp(22px,2.4vw,32px)] font-semibold leading-[1.15] tracking-[-0.02em]">{next.title}</h2>
+                  <p className="mt-3 text-[15px] text-white/70">{[next.time, next.venue].filter(Boolean).join(" · ")}</p>
+                  <span className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-[11px] text-[14px] font-medium text-[var(--ink)]">
+                    RSVP <span className="transition-transform group-hover:translate-x-[3px]">→</span>
+                  </span>
+                </div>
+              </div>
+            </Link>
+          </Reveal>
+        </section>
+      )}
 
-      <Section className="!pt-0">
-        <Reveal>
-          <div className="grid gap-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,.04)] sm:p-10 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-8">
-              <h2 className="t-h2">Start with MATLAB Onramp, then come to a session.</h2>
-              <p className="t-body mt-3">
-                Every branch, every year, no fee. <Link href="/learn" className="text-[var(--accent)] hover:underline">See where to start</Link>.
-              </p>
+      {/* 7. the people */}
+      <section className="py-28 sm:py-40">
+        <Container>
+          <Reveal className="grid items-end gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <h2 className="t-display max-w-[14ch]">Run by students, for students.</h2>
+              <div className="mt-8">
+                <TextLink href="/team">Meet the team</TextLink>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2 lg:col-span-4 lg:justify-end">
-              <ButtonLink href="/join" arrow>
-                Join Mathletes
-              </ButtonLink>
-            </div>
-          </div>
-        </Reveal>
-      </Section>
+            <ul className="flex -space-x-4 lg:col-span-5 lg:justify-end" aria-label="Some of the team">
+              {faces.slice(0, 6).map((p, i) => (
+                <li key={p.name} className="rounded-full ring-4 ring-[var(--ink)]" style={{ zIndex: 10 - i }}>
+                  <Photo photo={personPhoto(p.name, team.indexOf(p))} width={160} height={160} className="h-16 w-16 rounded-full sm:h-20 sm:w-20" />
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </Container>
+      </section>
+
+      <BigCta />
     </>
+  );
+}
+
+function Shot({
+  photo,
+  label,
+  className = "",
+  big = false,
+}: {
+  photo: (typeof scenes)[keyof typeof scenes];
+  label: string;
+  className?: string;
+  big?: boolean;
+}) {
+  return (
+    <figure className={`zoom-on-hover relative overflow-hidden rounded-2xl ${className}`}>
+      <Photo photo={photo} width={big ? 1400 : 800} className="absolute inset-0" />
+      <figcaption className="absolute bottom-3 left-3 rounded-full bg-black/55 px-3 py-1.5 text-[13px] text-white/90 backdrop-blur-md">
+        {label}
+      </figcaption>
+    </figure>
   );
 }

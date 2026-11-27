@@ -103,18 +103,34 @@ body {
   letter-spacing: -0.045em;
 }
 .t-page {
-  font-weight: 650;
-  font-size: clamp(36px, 5vw, 60px);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-weight: 760;
+  font-stretch: 112%;
+  font-size: clamp(44px, 7.6vw, 112px);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.t-display {
+  font-weight: 720;
+  font-stretch: 108%;
+  font-size: clamp(34px, 5.2vw, 76px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 .t-h2 {
-  font-weight: 600;
-  font-size: clamp(28px, 3vw, 36px);
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  font-weight: 650;
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
   text-wrap: balance;
+}
+.t-lede {
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.5;
+  color: var(--fg-2);
+  max-width: 34rem;
+  text-wrap: pretty;
 }
 .t-h3 {
   font-weight: 600;
@@ -129,10 +145,18 @@ body {
   max-width: 66ch;
 }
 .t-eyebrow {
-  font-weight: 600;
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
   line-height: 1;
-  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* a slow drift for photo grids */
+@media (prefers-reduced-motion: no-preference) {
+  .zoom-on-hover img { transition: transform 1.2s var(--ease-out), opacity .7s var(--ease-out); }
+  .zoom-on-hover:hover img { transform: scale(1.04); }
 }
 
 /* spotlight border card */
@@ -212,21 +236,31 @@ html[data-intro] .intro {
 @keyframes intro-failsafe { to { visibility: hidden; } }
 html[data-intro] { overflow: hidden; }
 html[data-intro][data-intro-reveal] { overflow: auto; }
-.intro-lockup { display: flex; align-items: center; gap: calc(var(--k) * 10px); transform-origin: 0 0; will-change: transform; }
-.intro-mark {
-  display: grid; grid-template: 1fr 1fr / 1fr 1fr;
-  width: calc(var(--k) * 22px); height: calc(var(--k) * 22px); gap: calc(var(--k) * 2px);
+.intro-stage { position: relative; display: flex; flex-direction: column; align-items: center; }
+/* the full hero poster, so the FLIP lands it pixel for pixel on the hero's own poster */
+.intro-plot {
+  --h: min(58svh, 520px);
+  height: var(--h); aspect-ratio: 1310 / 1598;
+  transform-origin: 0 0; will-change: transform, clip-path;
+  -webkit-mask-image: radial-gradient(closest-side at 50% 54%, #000 62%, transparent 100%);
+          mask-image: radial-gradient(closest-side at 50% 54%, #000 62%, transparent 100%);
 }
-.intro-q-tl { border-top-left-radius: calc(var(--k) * 6px); }
-.intro-q-tr { border-top-right-radius: calc(var(--k) * 6px); }
-.intro-q-bl { border-bottom-left-radius: calc(var(--k) * 6px); }
-.intro-q-br { border-bottom-right-radius: calc(var(--k) * 6px); }
+.intro-plot img { width: 100%; height: 100%; display: block; user-select: none; }
+.intro-glow {
+  position: absolute; left: 50%; top: 50%; width: 60%; aspect-ratio: 1; translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(244,120,40,.28), transparent 70%);
+  filter: blur(20px); pointer-events: none;
+}
 .intro-word {
   display: flex; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em;
-  font-size: calc(var(--k) * 16px); font-weight: 650; line-height: 1; letter-spacing: -0.02em;
+  margin-top: calc(min(58svh, 520px) * -0.14);
+  font-size: clamp(40px, 7vw, 76px); font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -0.035em;
 }
+/* the hero art waits under the flying plot, then takes over in place */
+html[data-intro] [data-hero-art] { opacity: 0; }
 /* the real header logo waits under the flying one */
-html[data-intro] [data-brand] { opacity: 0; }
+html[data-intro]:not([data-intro-reveal]) [data-brand] { opacity: 0; }
+[data-brand] { transition: opacity 600ms ease; }
 /* page content that rises in as the intro lifts */
 html[data-intro]:not([data-intro-reveal]) .intro-rise { opacity: 0; transform: translateY(14px); }
 html[data-intro] .intro-rise { transition: opacity 700ms cubic-bezier(.22,1,.36,1), transform 700ms cubic-bezier(.22,1,.36,1); }
