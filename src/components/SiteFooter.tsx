@@ -23,7 +23,11 @@ export function SiteFooter() {
       <div className="parula-stripe" />
       <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 text-[14px] text-[var(--muted)] sm:px-8 md:grid-cols-12">
         <div className="md:col-span-5">
-          <p className="text-[16px] font-[650] tracking-[-0.02em] text-[var(--fg)]">{club.name}</p>
+          <p className="flex items-center gap-2.5 text-[16px] font-[650] tracking-[-0.02em] text-[var(--fg)]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- tiny static mark */}
+            <img src="/brand/mark.png" alt="" width={28} height={28} />
+            {club.name}
+          </p>
           <p className="mt-2 max-w-[36ch] leading-[1.6]">
             The MATLAB Student Ambassador club at {college.short}, {college.city}.
           </p>

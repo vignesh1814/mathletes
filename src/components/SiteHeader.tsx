@@ -16,14 +16,11 @@ const NAV = [
   { key: "/contact", href: "/contact", label: "Contact" },
 ];
 
-function Mark() {
+/** The club mark: the L-shaped membrane, cut from the hero's own render. */
+export function Mark({ size = 30 }: { size?: number }) {
   return (
-    <span aria-hidden data-brand-mark className="grid h-[22px] w-[22px] grid-cols-2 grid-rows-2 gap-[2px] overflow-hidden rounded-[6px]">
-      <span className="bg-[var(--p-indigo)]" />
-      <span className="bg-[var(--p-teal)]" />
-      <span className="bg-[var(--p-blue)]" />
-      <span className="bg-[var(--p-yellow)]" />
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element -- tiny static mark, also the intro's landing target
+    <img aria-hidden data-brand-mark src="/brand/mark.png" alt="" width={size} height={size} draggable={false} className="shrink-0 select-none" />
   );
 }
 
