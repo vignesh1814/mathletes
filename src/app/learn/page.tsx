@@ -4,6 +4,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Tag } from "@/components/ui/Tag";
 import { resources, type Resource } from "@/content/site";
 import { ReadingProgress } from "./ReadingProgress";
+import { MemberArticles } from "@/components/community/MemberWork";
 
 export const metadata: Metadata = { title: "Learn · Mathletes" };
 
@@ -79,6 +80,7 @@ export default function LearnPage() {
                 </ul>
               </section>
             ))}
+            <MemberArticles />
           </article>
         </div>
       </Container>

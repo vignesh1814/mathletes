@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { club, college } from "@/content/site";
 
 const LINKS = [
@@ -13,6 +16,8 @@ const LINKS = [
 ];
 
 export function SiteFooter() {
+  const path = usePathname();
+  if (path === "/app" || path.startsWith("/app/")) return null;
   return (
     <footer className="mt-auto">
       <div className="parula-stripe" />

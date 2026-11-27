@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 import { CheckIcon, SendIcon } from "@/components/ui/Icons";
 import { Toast } from "@/components/ui/Toast";
+import { BackendError, backend } from "@/lib/backend";
 import { CONTACT_TOPICS, validateContact, type ContactInput, type FieldErrors } from "@/lib/forms";
 import { Field, inputClass } from "./Field";
 
@@ -62,15 +63,10 @@ export function ContactForm() {
     }
     setStatus({ kind: "sending" });
     try {
-      const res = await fetch("/api/contact", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) setStatus({ kind: "done", name: input.name.trim().split(/\s+/)[0] });
-      else if (data.errors) {
-        setErrors(data.errors);
-        setStatus({ kind: "idle" });
-      } else setStatus({ kind: "error", message: data.error ?? "That did not go through. Try again in a minute." });
-    } catch {
-      setStatus({ kind: "error", message: "Could not reach the server. Check your connection and try again." });
+      await (await backend()).submitContact(input);
+      setStatus({ kind: "done", name: input.name.trim().split(/\s+/)[0] });
+    } catch (err) {
+      setStatus({ kind: "error", message: err instanceof BackendError ? err.message : "Could not reach the server. Check your connection and try again." });
     }
   }
 

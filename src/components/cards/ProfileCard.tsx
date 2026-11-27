@@ -32,6 +32,7 @@ export function Portrait({ p, sizes }: { p: Person; sizes: string }) {
           alt={`Photo of ${p.name}`}
           fill
           sizes={sizes}
+          unoptimized={/^https?:/.test(p.photo)}
           className="object-cover grayscale-[.85] transition duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover/card:scale-[1.035] group-hover/card:grayscale-0"
         />
       ) : (

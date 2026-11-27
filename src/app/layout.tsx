@@ -5,6 +5,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { INTRO_SCRIPT, Intro } from "@/components/intro/Intro";
+import { ToastHost } from "@/components/ui/ToastHost";
 
 const mona = Mona_Sans({
   variable: "--font-mona",
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
         </main>
         <SiteFooter />
+        <ToastHost />
       </body>
     </html>
   );

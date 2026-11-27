@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { PillNav } from "@/components/ui/PillNav";
+import { useMe } from "@/lib/backend";
 
 const NAV = [
   { key: "/about", href: "/about", label: "About" },
@@ -29,6 +30,7 @@ function Mark() {
 export function SiteHeader() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const { me } = useMe();
   const active = NAV.find((n) => path === n.href || path.startsWith(`${n.href}/`))?.key;
   return (
     <header className="sticky top-0 z-30 bg-[var(--ink)]">
@@ -41,9 +43,20 @@ export function SiteHeader() {
           <PillNav label="Primary" items={NAV} active={active} />
         </nav>
         <div className="flex items-center gap-2">
-          <ButtonLink href="/join" size="sm">
-            Join
-          </ButtonLink>
+          {me ? (
+            <ButtonLink href="/app" size="sm" variant={path.startsWith("/app") ? "secondary" : "primary"}>
+              Dashboard
+            </ButtonLink>
+          ) : (
+            <>
+              <Link href="/app" className="hidden rounded-lg px-3 py-2 text-[13px] font-medium text-[var(--muted)] transition-colors hover:text-[var(--fg)] sm:block">
+                Sign in
+              </Link>
+              <ButtonLink href="/join" size="sm">
+                Join
+              </ButtonLink>
+            </>
+          )}
           <button
             type="button"
             aria-expanded={open}

@@ -1,7 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { backend } from "@/lib/backend";
+import { profileToPerson } from "@/lib/backend/adapt";
 import { ProfileCard } from "@/components/cards/ProfileCard";
 import { Empty } from "@/components/site/PageHeader";
 import { PillNav } from "@/components/ui/PillNav";
@@ -14,8 +16,21 @@ const FILTERS = [
 ];
 
 /** Year switcher + role filter, then one block per team, like a club roster. */
-export function TeamRoster({ people }: { people: Person[] }) {
+export function TeamRoster({ people: curated }: { people: Person[] }) {
   const reduce = useReducedMotion();
+  // members who switched on a public profile in the member app join the roster
+  const [extra, setExtra] = useState<Person[]>([]);
+  useEffect(() => {
+    let alive = true;
+    backend()
+      .then((b) => b.publicProfiles())
+      .then((ps) => alive && setExtra(ps.filter((p) => !curated.some((c) => c.name === p.name)).map(profileToPerson)))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [curated]);
+  const people = [...curated, ...extra];
   const cohorts = [...new Set(people.filter((p) => p.role !== "alumni").map((p) => p.cohort))].sort().reverse();
   const [cohort, setCohort] = useState(cohorts[0] ?? "");
   const [f, setF] = useState("all");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BackendError, backend } from "@/lib/backend";
 import { college } from "@/content/site";
 import { validateJoin, type FieldErrors, type JoinInput } from "@/lib/forms";
 import { Button } from "@/components/ui/Button";
@@ -29,15 +30,10 @@ export function JoinForm() {
     if (Object.keys(v).length) return;
     setStatus({ kind: "sending" });
     try {
-      const res = await fetch("/api/join", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) setStatus({ kind: "done" });
-      else if (data.errors) {
-        setErrors(data.errors);
-        setStatus({ kind: "idle" });
-      } else setStatus({ kind: "error", message: data.error ?? "Something went wrong. Try again in a minute." });
-    } catch {
-      setStatus({ kind: "error", message: "Could not reach the server. Check your connection and try again." });
+      await (await backend()).submitJoin(input);
+      setStatus({ kind: "done" });
+    } catch (err) {
+      setStatus({ kind: "error", message: err instanceof BackendError ? err.message : "Could not reach the server. Check your connection and try again." });
     }
   }
 
