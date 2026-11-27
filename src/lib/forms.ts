@@ -1,5 +1,6 @@
 export type JoinInput = { name: string; email: string; branch: string; year: string; consent: boolean; onramp?: string };
-export type ContactInput = { name: string; email: string; message: string };
+export const CONTACT_TOPICS = ["General", "Sessions and workshops", "Collaboration", "Joining"] as const;
+export type ContactInput = { name: string; email: string; message: string; topic?: string };
 export type FieldErrors = Partial<Record<string, string>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,5 +26,6 @@ export function validateContact(v: ContactInput): FieldErrors {
   if (!EMAIL.test(v.email.trim())) e.email = "Enter a valid email address.";
   if (v.message.trim().length < 10) e.message = "Write at least a sentence so we can help.";
   if (v.message.length > 2000) e.message = "Keep it under 2,000 characters.";
+  if (v.topic && !(CONTACT_TOPICS as readonly string[]).includes(v.topic)) e.topic = "Pick one of the topics.";
   return e;
 }

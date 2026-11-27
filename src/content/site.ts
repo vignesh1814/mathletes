@@ -12,6 +12,8 @@ export const college = {
   name: "Vallurupalli Nageswara Rao Vignana Jyothi Institute of Engineering and Technology",
   short: "VNRVJIET",
   city: "Bachupally, Hyderabad",
+  address: "Vignana Jyothi Nagar, Pragathi Nagar, Bachupally, Hyderabad, Telangana",
+  mapsQuery: "VNR Vignana Jyothi Institute of Engineering and Technology, Bachupally, Hyderabad",
   affiliation: "Autonomous, affiliated to JNTU Hyderabad, approved by AICTE",
   campus: "21-acre campus",
   branches: [
