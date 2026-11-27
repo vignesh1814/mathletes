@@ -50,29 +50,39 @@ export const club = {
 
 export type Role = "core" | "member" | "alumni" | "admin";
 
+export type Links = { linkedin?: string; github?: string; central?: string; site?: string; instagram?: string };
+
+export const TEAMS = ["Leads", "Technical", "Events", "Content and design", "Outreach"] as const;
+
 export type Person = Sample & {
   name: string;
   position: string;
-  team: "Leads" | "Technical" | "Events" | "Content and design" | "Outreach";
+  team: (typeof TEAMS)[number];
   branch: string;
   year: 1 | 2 | 3 | 4;
   role: Role;
   focus: string;
+  /** academic year the person served in, e.g. "2026-27" */
+  cohort: string;
+  /** only with the member's consent; a generated portrait is shown otherwise */
+  photo?: string;
+  links?: Links;
 };
 
 export const faculty: (Sample & { name: string; title: string; department: string }) | null = null; // TODO(owner)
 
 export const team: Person[] = [
-  { sample: true, name: "Sample Lead", position: "MATLAB Student Ambassador", team: "Leads", branch: "ECE", year: 3, role: "admin", focus: "Signal processing, Simulink" },
-  { sample: true, name: "Sample Co-lead", position: "Club co-lead", team: "Leads", branch: "EEE", year: 3, role: "core", focus: "Control systems" },
-  { sample: true, name: "Sample Member A", position: "Technical lead", team: "Technical", branch: "CSE (AI and ML)", year: 3, role: "core", focus: "Deep Learning Toolbox" },
-  { sample: true, name: "Sample Member B", position: "Workshop mentor", team: "Technical", branch: "Mechanical", year: 2, role: "core", focus: "Simscape, vehicle dynamics" },
-  { sample: true, name: "Sample Member C", position: "Events lead", team: "Events", branch: "IT", year: 3, role: "core", focus: "Contest logistics" },
-  { sample: true, name: "Sample Member D", position: "Content lead", team: "Content and design", branch: "CSE", year: 2, role: "core", focus: "Articles, figures" },
-  { sample: true, name: "Sample Member E", position: "Outreach lead", team: "Outreach", branch: "EIE", year: 2, role: "core", focus: "Department tie-ups" },
-  { sample: true, name: "Sample Member F", position: "Member", team: "Technical", branch: "CSE (Data Science)", year: 1, role: "member", focus: "MATLAB Onramp" },
-  { sample: true, name: "Sample Member G", position: "Member", team: "Events", branch: "Civil", year: 2, role: "member", focus: "Mapping Toolbox" },
-  { sample: true, name: "Sample Alum", position: "Former ambassador", team: "Leads", branch: "ECE", year: 4, role: "alumni", focus: "Now in industry" },
+  { sample: true, cohort: "2026-27", name: "Sample Lead", position: "MATLAB Student Ambassador", team: "Leads", branch: "ECE", year: 3, role: "admin", focus: "Runs the club with MathWorks. Ask about Simulink and signal processing.", links: { linkedin: "#", central: "#" } },
+  { sample: true, cohort: "2026-27", name: "Sample Co-lead", position: "Club co-lead", team: "Leads", branch: "EEE", year: 3, role: "core", focus: "Control systems, plans the workshop calendar.", links: { linkedin: "#", github: "#" } },
+  { sample: true, cohort: "2026-27", name: "Sample Member A", position: "Technical lead", team: "Technical", branch: "CSE (AI and ML)", year: 3, role: "core", focus: "Deep Learning Toolbox", links: { linkedin: "#", github: "#", central: "#" } },
+  { sample: true, cohort: "2026-27", name: "Sample Member B", position: "Workshop mentor", team: "Technical", branch: "Mechanical", year: 2, role: "core", focus: "Simscape, vehicle dynamics", links: { linkedin: "#", github: "#" } },
+  { sample: true, cohort: "2026-27", name: "Sample Member C", position: "Events lead", team: "Events", branch: "IT", year: 3, role: "core", focus: "Contest logistics", links: { linkedin: "#", instagram: "#" } },
+  { sample: true, cohort: "2026-27", name: "Sample Member D", position: "Content lead", team: "Content and design", branch: "CSE", year: 2, role: "core", focus: "Articles, figures", links: { linkedin: "#", site: "#" } },
+  { sample: true, cohort: "2026-27", name: "Sample Member E", position: "Outreach lead", team: "Outreach", branch: "EIE", year: 2, role: "core", focus: "Department tie-ups", links: { linkedin: "#" } },
+  { sample: true, cohort: "2026-27", name: "Sample Member F", position: "Member", team: "Technical", branch: "CSE (Data Science)", year: 1, role: "member", focus: "MATLAB Onramp", links: { github: "#" } },
+  { sample: true, cohort: "2026-27", name: "Sample Member G", position: "Member", team: "Events", branch: "Civil", year: 2, role: "member", focus: "Mapping Toolbox" },
+  { sample: true, cohort: "2025-26", name: "Sample Alum", position: "Former ambassador", team: "Leads", branch: "ECE", year: 4, role: "alumni", focus: "Now in industry", links: { linkedin: "#" } },
+  { sample: true, cohort: "2025-26", name: "Sample Alum B", position: "Former technical lead", team: "Technical", branch: "EEE", year: 4, role: "alumni", focus: "Power electronics in Simulink", links: { linkedin: "#", github: "#" } },
 ];
 
 export type Project = Sample & {
