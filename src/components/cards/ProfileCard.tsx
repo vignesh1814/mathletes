@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { SampleBadge } from "@/components/site/PageHeader";
 import { FigureCover } from "@/components/ui/FigureCover";
 import { CentralIcon, GitHubIcon, GlobeIcon, InstagramIcon, LinkedInIcon } from "@/components/ui/Icons";
 import { Spotlight } from "@/components/ui/Spotlight";
@@ -97,7 +96,7 @@ export function ProfileCard({ p, as = "li" }: { p: Person; as?: "li" | "div" }) 
       </div>
       <div className="flex flex-1 flex-col px-2 pb-2 pt-3">
         <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] font-semibold leading-tight tracking-[-0.01em]">
-          {p.name} {p.sample && <SampleBadge />}
+          {p.name}
         </h3>
         <p className="mt-1 text-[13.5px] font-medium text-[var(--accent)]">{p.position}</p>
         <Meta p={p} />
@@ -119,7 +118,7 @@ export function FeatureProfileCard({ p, label }: { p: Person; label?: string }) 
       <div className="flex min-w-0 flex-col py-2 pr-2 sm:py-3 sm:pr-3">
         {label && <p className="text-[13px] font-semibold text-[var(--accent)]">{label}</p>}
         <h3 className="mt-2 flex flex-wrap items-center gap-2 text-[clamp(20px,2.2vw,26px)] font-[650] leading-[1.1] tracking-[-0.025em]">
-          {p.name} {p.sample && <SampleBadge />}
+          {p.name}
         </h3>
         <p className="mt-1.5 text-[14px] font-medium text-[var(--fg-2)]">{p.position}</p>
         <Meta p={p} />

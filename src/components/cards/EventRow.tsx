@@ -1,4 +1,4 @@
-import { SampleBadge, SourceLink } from "@/components/site/PageHeader";
+import { SourceLink } from "@/components/site/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Spotlight } from "@/components/ui/Spotlight";
 import { Tag } from "@/components/ui/Tag";
@@ -25,7 +25,7 @@ export function EventRow({ e, past = false, detail = false }: { e: ClubEvent; pa
       </div>
       <div className="min-w-0 py-1">
         <h3 className="flex flex-wrap items-center gap-2 text-[15.5px] font-semibold leading-[1.3] tracking-[-0.01em]">
-          {e.title} {e.sample && <SampleBadge />}
+          {e.title}
         </h3>
         <p className="mt-1 text-[13px] text-[var(--muted)]">
           {past && <span className="font-mono text-[12px]">{year.format(d)} · </span>}

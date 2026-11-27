@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SampleBadge } from "@/components/site/PageHeader";
 import { Spotlight } from "@/components/ui/Spotlight";
 import { Tag } from "@/components/ui/Tag";
 import type { ClubEvent } from "@/content/site";
@@ -33,7 +32,7 @@ export function FeaturedEvent({ e }: { e: ClubEvent }) {
     <Spotlight innerClassName="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10">
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[var(--accent)]">
-          Next session <Tag>{e.kind}</Tag> {e.sample && <SampleBadge />}
+          Next session <Tag>{e.kind}</Tag>
         </p>
         <h2 className="mt-3 text-[clamp(26px,3.2vw,38px)] font-[650] leading-[1.08] tracking-[-0.03em]">{e.title}</h2>
         <p className="mt-3 max-w-[56ch] text-[15.5px] leading-[1.6] text-[var(--fg-2)]">{e.summary}</p>

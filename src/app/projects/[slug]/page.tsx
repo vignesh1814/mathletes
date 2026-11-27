@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProjectCard } from "@/components/cards/ProjectCard";
-import { Container, SampleBadge, Section } from "@/components/site/PageHeader";
+import { Container, Section } from "@/components/site/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { FigureCover } from "@/components/ui/FigureCover";
 import { Reveal } from "@/components/ui/Reveal";
@@ -37,7 +37,7 @@ export function ProjectDetail({ p }: { p: (typeof projects)[number] }) {
             ← All projects
           </Link>
           <p className="t-eyebrow mt-8 flex items-center gap-2">
-            {p.year} {p.sample && <SampleBadge />}
+            {p.year}
           </p>
           <h1 className="t-page mt-4 max-w-[22ch]">{p.title}</h1>
           <p className="t-body mt-5">{p.result}</p>

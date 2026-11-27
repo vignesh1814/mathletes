@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SampleBadge } from "@/components/site/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { FigureCover } from "@/components/ui/FigureCover";
 import { Spotlight } from "@/components/ui/Spotlight";
@@ -26,7 +25,7 @@ export function ProjectCard({ p, tall = false }: { p: Project; tall?: boolean })
         </div>
         <div className="flex flex-col gap-2 px-4 pb-4 pt-3.5">
           <h3 className={`flex flex-wrap items-center gap-2 font-semibold leading-[1.3] tracking-[-0.01em] ${tall ? "text-[22px]" : "text-[17px]"}`}>
-            {p.title} {p.sample && <SampleBadge />}
+            {p.title}
           </h3>
           <p className="text-[14px] leading-[1.5] text-[var(--muted)]">{p.result}</p>
           <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">

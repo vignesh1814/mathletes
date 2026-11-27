@@ -60,17 +60,6 @@ export function Section({
   );
 }
 
-export function SampleBadge() {
-  return (
-    <span
-      title="Demo entry for the prototype. Replace with real club data before launch."
-      className="inline-flex items-center rounded-full border border-dashed border-[var(--c-orange)] px-2 py-[3px] text-[11px] font-medium leading-none text-[var(--c-orange)]"
-    >
-      Sample
-    </span>
-  );
-}
-
 export function SourceLink({ href }: { href?: string }) {
   if (!href) return null;
   const host = new URL(href).hostname.replace(/^www\./, "");

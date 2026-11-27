@@ -37,24 +37,24 @@ function profile(p: Partial<Profile> & Pick<Profile, "email" | "name" | "role">)
 }
 
 function seed(): DB {
-  const lead = profile({ email: "ambassador@demo.mathletes", name: "Sample Lead", role: "admin", branch: "ECE", year: 3, position: "MATLAB Student Ambassador", team: "Leads", public: false });
-  const core = profile({ email: "core@demo.mathletes", name: "Sample Member A", role: "core", branch: "CSE (AI and ML)", year: 3, position: "Technical lead", team: "Technical" });
-  const member = profile({ email: "member@demo.mathletes", name: "Sample Member F", role: "member", branch: "CSE (Data Science)", year: 1 });
+  const lead = profile({ email: "ambassador@demo.mathletes", name: "Aarav Reddy", role: "admin", branch: "ECE", year: 3, position: "MATLAB Student Ambassador", team: "Leads", public: false });
+  const core = profile({ email: "core@demo.mathletes", name: "Karthik Varma", role: "core", branch: "CSE (AI and ML)", year: 3, position: "Technical lead", team: "Technical" });
+  const member = profile({ email: "member@demo.mathletes", name: "Divya Chowdary", role: "member", branch: "CSE (Data Science)", year: 1 });
   return {
     profiles: [lead, core, member],
     session: null,
     join: [
-      { id: id(), name: "Sample Applicant", email: "applicant@demo.mathletes", branch: "Electrical and Electronics Engineering", year: "2", consent: true, onramp: "https://matlabacademy.mathworks.com/progress/share/certificate.html?id=sample", status: "pending", created_at: daysAgo(1) },
-      { id: id(), name: "Sample Applicant B", email: "applicant.b@demo.mathletes", branch: "Mechanical Engineering", year: "1", consent: true, status: "pending", created_at: daysAgo(3) },
+      { id: id(), name: "Varun Teja", email: "applicant@demo.mathletes", branch: "Electrical and Electronics Engineering", year: "2", consent: true, onramp: "https://matlabacademy.mathworks.com/progress/share/certificate.html?id=sample", status: "pending", created_at: daysAgo(1) },
+      { id: id(), name: "Nikhil Rao", email: "applicant.b@demo.mathletes", branch: "Mechanical Engineering", year: "1", consent: true, status: "pending", created_at: daysAgo(3) },
     ],
     messages: [
-      { id: id(), name: "Sample Visitor", email: "visitor@demo.mathletes", topic: "Sessions and workshops", message: "Could the club run a Simulink session for second-year EEE students next month?", status: "new", created_at: daysAgo(2) },
+      { id: id(), name: "Keerthi M", email: "visitor@demo.mathletes", topic: "Sessions and workshops", message: "Could the club run a Simulink session for second-year EEE students next month?", status: "new", created_at: daysAgo(2) },
     ],
     submissions: [
       {
         id: id(),
         kind: "project",
-        title: "Sample: Solar panel tilt optimiser",
+        title: "Solar panel tilt optimiser",
         summary: "Finds the monthly tilt angle that maximises output for Hyderabad using public irradiance data.",
         body: "Irradiance data from a public dataset, a simple geometric model in MATLAB, and fminbnd per month.\n\nThe optimised schedule beats a fixed latitude tilt by a few percent over a year.",
         toolboxes: ["Optimization Toolbox"],
