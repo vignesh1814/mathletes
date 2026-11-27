@@ -24,8 +24,10 @@ export function Photo({
   priority?: boolean;
 }) {
   const [loaded, setLoaded] = useState(false);
+  // callers often pass `absolute inset-0`; adding `relative` too would win and collapse the box
+  const position = /\b(absolute|fixed|sticky)\b/.test(className) ? "" : "relative";
   return (
-    <div className={`relative overflow-hidden bg-[var(--surface-2)] ${className}`}>
+    <div className={`${position} overflow-hidden bg-[var(--surface-2)] ${className}`}>
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element -- remote stock photos, sized through the CDN query
         <img

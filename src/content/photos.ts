@@ -41,13 +41,37 @@ export function personPhoto(name: string, index: number): Photo | null {
   return portraits.length ? portraits[index % portraits.length] : null;
 }
 
-/** Project slug → photo shown on its tile. */
-export const projectPhotos: Record<string, keyof typeof scenes> = {
-  "minidrone-line": "electronics",
-  "ecg-noise": "lab",
-  "bus-load": "campus",
-  "solar-mppt": "hackathon",
+const credit = (name: string, user: string) => ({ name, url: `https://unsplash.com/@${user}` });
+
+/** Project slug → photo of the thing the project is about, shown on its cards and page. */
+export const projectPhotos: Record<string, Photo> = {
+  "minidrone-line": {
+    src: U("photo-1504890135076-e4fcdd71043c"),
+    alt: "A small white and black quadcopter on a table",
+    credit: credit("Dose Media", "dose"),
+  },
+  "ecg-noise": {
+    src: U("photo-1682706841281-f723c5bfcd83"),
+    alt: "ECG and other vital-sign traces on a patient monitor",
+    credit: credit("Joshua Chehov", "joshua_chehov"),
+  },
+  "bus-load": {
+    src: U("photo-1607767583400-9e207dbb6e5c"),
+    alt: "A yellow college bus waiting on a busy street in India",
+    credit: credit("Aditya Rathod", "adityareds"),
+  },
+  "solar-mppt": {
+    src: U("photo-1780445392628-d6f5b9e5609b"),
+    alt: "Rows of solar panels on a metal rooftop",
+    credit: credit("Sergio Martins", "smartins20"),
+  },
 };
+
+/** The picture for a project: its own exported figure first, then its stand-in photo. */
+export function projectImage(p: { slug: string; title: string; cover?: string }): Photo | null {
+  if (p.cover) return { src: p.cover, alt: `Figure from ${p.title}` };
+  return projectPhotos[p.slug] ?? null;
+}
 
 /** Event kind → photo shown when an event has none of its own. */
 export const eventPhotos: Record<string, keyof typeof scenes> = {

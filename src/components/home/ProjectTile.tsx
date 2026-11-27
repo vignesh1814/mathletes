@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { FigureCover } from "@/components/ui/FigureCover";
 import { Photo } from "@/components/ui/Photo";
-import { projectPhotos, scenes } from "@/content/photos";
+import { projectImage } from "@/content/photos";
 import type { Project } from "@/content/site";
 
 /** Image-first project card: the picture carries it, two short lines underneath. */
 export function ProjectTile({ p, large = false }: { p: Project; large?: boolean }) {
-  const key = projectPhotos[p.slug];
-  const photo = key ? scenes[key] : null;
+  const photo = projectImage(p);
   return (
     <Link href={`/projects/${p.slug}`} className="zoom-on-hover group block focus-visible:outline-offset-4">
       <div className={`relative overflow-hidden rounded-2xl ${large ? "aspect-[4/3] lg:aspect-[16/11]" : "aspect-[4/3]"}`}>

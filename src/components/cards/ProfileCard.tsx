@@ -1,8 +1,8 @@
 import Image from "next/image";
-import { FigureCover } from "@/components/ui/FigureCover";
 import { CentralIcon, GitHubIcon, GlobeIcon, InstagramIcon, LinkedInIcon } from "@/components/ui/Icons";
 import { personPhoto, unsplash } from "@/content/photos";
 import { team, type Links, type Person } from "@/content/site";
+import { avatarUri } from "@/lib/avatar";
 
 const LINKS: { key: keyof Links; label: string; Icon: (p: { size?: number }) => React.ReactNode }[] = [
   { key: "linkedin", label: "LinkedIn", Icon: LinkedInIcon },
@@ -11,15 +11,6 @@ const LINKS: { key: keyof Links; label: string; Icon: (p: { size?: number }) => 
   { key: "site", label: "Website", Icon: GlobeIcon },
   { key: "instagram", label: "Instagram", Icon: InstagramIcon },
 ];
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
 
 function photoFor(p: Person) {
   if (p.photo) return p.photo;
@@ -44,20 +35,13 @@ export function Portrait({ p, sizes }: { p: Person; sizes: string }) {
           className="object-cover grayscale-[.6] transition duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover/card:scale-[1.04] group-hover/card:grayscale-0"
         />
       ) : (
-        <>
-          <FigureCover
-            seed={p.name}
-            w={192}
-            h={240}
-            className="opacity-70 saturate-[.8] transition duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover/card:scale-[1.035] group-hover/card:opacity-100 group-hover/card:saturate-100"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute left-4 top-3 text-[clamp(44px,6vw,64px)] font-[820] leading-none tracking-[-0.04em] text-white/90 [font-stretch:125%] [text-shadow:0_2px_18px_rgba(0,0,0,.35)]"
-          >
-            {initials(p.name)}
-          </span>
-        </>
+        // eslint-disable-next-line @next/next/no-img-element -- inline SVG avatar
+        <img
+          src={avatarUri(p.name)}
+          alt={`Avatar of ${p.name}`}
+          draggable={false}
+          className="absolute inset-0 h-full w-full object-cover object-top transition duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover/card:scale-[1.04]"
+        />
       )}
       <span className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/30 to-transparent" aria-hidden />
       <span aria-hidden className="parula-stripe absolute inset-x-0 bottom-0 origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)] group-hover/card:scale-x-100" />

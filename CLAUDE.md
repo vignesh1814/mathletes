@@ -32,15 +32,19 @@ With no Supabase keys, the member platform runs on a demo backend in localStorag
 ## Where things are
 
 - `src/content/site.ts`: all club content (team, projects, events, resources, puzzles, college facts). Facts taken from the web carry a `source` URL.
-- `src/content/photos.ts`: stand-in stock photos (Unsplash). Swap them for real club photos before launch and keep the keys.
+- `src/content/photos.ts`: stand-in stock photos (Unsplash). Swap them for real club photos before launch and keep the keys. `projectPhotos` holds one real-world photo per project; a project's own `cover` figure wins over it.
+- `src/lib/avatar.ts`: illustrated avatars (DiceBear Notionists, CC0) seeded by name, used wherever a member has no photo (`Avatar`, team cards).
+- `public/brand/mark.png` and `src/app/icon.png`: the club mark, cut from the hero render (the MathWorks logo surface). The header, footer, favicon and intro all use it.
 - `src/app/*`: the pages. The member app is under `src/app/app/*` and `src/components/app/*`.
 - `src/components/hero/*`: the landing figure.
   - The L-shaped membrane is the MathWorks logo surface: 40*membrane(1,25), drawn by `SurfaceScene.tsx` from `public/hero/heightmap.bin`.
   - Hover shows MATLAB-style datatips that snap to vertices. Click pins one.
+  - `AxesToolbar.tsx` is MATLAB's axes toolbar: export PNG, data tips (several pins), rotate, pan, zoom in/out (click or wheel, only while the tool is on) and restore view. Esc leaves a tool.
   - Scrolling flattens the surface to a contour map.
-  - `npm run hero:poster` regenerates `public/hero/poster.webp`.
-- `src/components/intro/Intro.tsx`: the first-visit intro.
-  - The logo surface is plotted bottom to top in the centre, then glides (FLIP) onto the hero poster. On other pages it glides into the header logo.
+  - `npm run hero:poster` regenerates `public/hero/poster.webp`. If the poster changes, re-cut `public/brand/mark.png` and update `POSTER_LOGO` and `MARK_OUTLINE` in `src/components/hero/assets.ts`.
+- `src/components/intro/Intro.tsx`: the first-visit intro, modelled on the GDGC VNRVJIET loader.
+  - The mark's outline is traced in parula, the rendered surface fills in, "Mathletes" slides in beside it and the lockup pops.
+  - Then the mark glides (FLIP) into the header logo and the word onto the hero headline (`data-hero-title`). Off the home page the word fades.
   - It runs once per tab session, never under reduced motion, and any input skips it.
 - `src/lib/backend/*`: the `Backend` interface, with `supabase.ts` and `demo.ts` implementations, and the `useMe()` hook.
 - `src/app/globals.css`: design tokens and the type scale (`t-hero`, `t-page`, `t-display`, `t-h2`, `t-lede`, `t-body`, `t-eyebrow`).

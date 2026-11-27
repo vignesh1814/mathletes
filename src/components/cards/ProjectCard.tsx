@@ -1,19 +1,21 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { FigureCover } from "@/components/ui/FigureCover";
+import { Photo } from "@/components/ui/Photo";
+import { projectImage } from "@/content/photos";
 import { Spotlight } from "@/components/ui/Spotlight";
 import { Tag } from "@/components/ui/Tag";
 import { team, type Project } from "@/content/site";
 
 export function ProjectCard({ p, tall = false }: { p: Project; tall?: boolean }) {
   const lead = team.find((t) => t.name === p.authors[0]);
+  const photo = projectImage(p);
   return (
     <Spotlight as="article" className="h-full" innerClassName="flex h-full flex-col">
       <Link href={`/projects/${p.slug}`} className="flex h-full flex-col rounded-[11px] focus-visible:outline-offset-[-2px]">
         <div className={`relative mx-1.5 mt-1.5 flex-1 overflow-hidden rounded-lg bg-[var(--ink)] ${tall ? "min-h-[240px] sm:min-h-[300px]" : "min-h-[160px]"}`}>
-          {p.cover ? (
-            <Image src={p.cover} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+          {photo ? (
+            <Photo photo={photo} width={tall ? 1200 : 800} className="absolute inset-0" imgClassName="transition-transform duration-700 group-hover:scale-[1.03]" />
           ) : (
             <FigureCover seed={p.slug} />
           )}

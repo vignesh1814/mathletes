@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProjectCard } from "@/components/cards/ProjectCard";
 import { Container, Section } from "@/components/site/PageHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { FigureCover } from "@/components/ui/FigureCover";
+import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { Tag } from "@/components/ui/Tag";
+import { projectImage } from "@/content/photos";
 import { projects } from "@/content/site";
 
 export function generateStaticParams() {
@@ -29,6 +30,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
 export function ProjectDetail({ p }: { p: (typeof projects)[number] }) {
   const more = projects.filter((x) => x.slug !== p.slug).slice(0, 2);
+  const photo = projectImage(p);
   return (
     <>
       <Container className="pb-10 pt-12 sm:pt-16">
@@ -44,9 +46,20 @@ export function ProjectDetail({ p }: { p: (typeof projects)[number] }) {
         </Reveal>
       </Container>
       <Container>
-        <div className="relative h-[240px] overflow-hidden rounded-xl border border-[var(--border)] sm:h-[420px]">
-          {p.cover ? <Image src={p.cover} alt={`Figure from ${p.title}`} fill priority className="object-cover" /> : <FigureCover seed={p.slug} />}
-        </div>
+        <figure>
+          <div className="relative h-[260px] overflow-hidden rounded-2xl border border-[var(--border)] sm:h-[480px]">
+            {photo ? <Photo photo={photo} width={2000} priority className="absolute inset-0" /> : <FigureCover seed={p.slug} />}
+          </div>
+          {photo?.credit && (
+            <figcaption className="mt-2 text-right text-[12px] text-[var(--muted)]">
+              Photo:{" "}
+              <a href={photo.credit.url} target="_blank" rel="noreferrer" className="hover:text-[var(--fg)]">
+                {photo.credit.name}
+              </a>{" "}
+              / Unsplash
+            </figcaption>
+          )}
+        </figure>
       </Container>
       <Section className="!pt-12">
         <div className="grid gap-10 lg:grid-cols-12">
