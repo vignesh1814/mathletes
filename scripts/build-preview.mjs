@@ -24,11 +24,15 @@ const js = await build({
     "next/image": "./scripts/preview/image.ts",
     "next/dynamic": "./scripts/preview/dynamic.ts",
     "next/navigation": "./scripts/preview/navigation.ts",
+    "next/script": "./scripts/preview/script.ts",
     "@": "./src",
   },
   define: {
     "process.env.NODE_ENV": '"production"',
     "process.env.NEXT_PUBLIC_ASSET_BASE": '"."',
+    // the preview always runs the in-browser demo backend
+    "process.env.NEXT_PUBLIC_SUPABASE_URL": '""',
+    "process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY": '""',
     // inline the height map so the preview is a page plus one image
     "process.env.NEXT_PUBLIC_HEIGHTMAP_URL": JSON.stringify(
       "data:application/octet-stream;base64," + readFileSync("public/hero/heightmap.bin").toString("base64"),
@@ -40,7 +44,7 @@ const js = await build({
 const cssSrc = readFileSync("src/app/globals.css", "utf8");
 const css = await postcss([tailwind({ base: root, optimize: true })]).process(cssSrc, { from: path.join(root, "src/app/globals.css") });
 
-const html = `<title>Mathletes Hero Prototype</title>
+const html = `<title>Mathletes</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">

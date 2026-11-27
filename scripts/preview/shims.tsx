@@ -21,7 +21,8 @@ export function usePathname() {
 
 export function currentPath() {
   const h = typeof location === "undefined" ? "" : location.hash.slice(1);
-  return !h || h === "home" ? "/" : `/${h}`;
+  const path = h.split("?")[0];
+  return !path || path === "home" ? "/" : `/${path}`;
 }
 
 export function Link({ href, children, ...rest }: { href: string; children: React.ReactNode } & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
@@ -52,4 +53,10 @@ export function dynamic<P extends object>(loader: () => Promise<{ default: Compo
       </Suspense>
     );
   };
+}
+
+// next/script: run inline children once (the preview has no <head> to put it in)
+export function Script({ children }: { children?: string; id?: string; strategy?: string }) {
+  void children;
+  return null;
 }

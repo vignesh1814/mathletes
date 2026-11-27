@@ -14,6 +14,15 @@ import { projects } from "@/content/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { usePathname } from "./shims";
+import { Intro, runIntroGate } from "@/components/intro/Intro";
+import { ToastHost } from "@/components/ui/ToastHost";
+import { AppFrame } from "@/components/app/AppFrame";
+import { Overview } from "@/components/app/sections/Overview";
+import { ProfileEditor } from "@/components/app/sections/ProfileEditor";
+import { SubmitWork } from "@/components/app/sections/SubmitWork";
+import { MyEvents } from "@/components/app/sections/MyEvents";
+import { Inbox, JoinRequests, Members, ReviewQueue } from "@/components/app/sections/Review";
+import { MemberDetail } from "@/components/community/MemberDetail";
 
 const ROUTES: Record<string, () => React.ReactNode> = {
   "/": Home,
@@ -25,6 +34,19 @@ const ROUTES: Record<string, () => React.ReactNode> = {
   "/join": Join,
   "/contact": Contact,
   "/privacy": Privacy,
+  "/projects/member": () => <MemberDetail kind="project" />,
+  "/learn/member": () => <MemberDetail kind="article" />,
+};
+
+const APP: Record<string, () => React.ReactNode> = {
+  "/app": Overview,
+  "/app/profile": ProfileEditor,
+  "/app/submit": SubmitWork,
+  "/app/events": MyEvents,
+  "/app/review/requests": JoinRequests,
+  "/app/review/submissions": ReviewQueue,
+  "/app/review/messages": Inbox,
+  "/app/admin/members": Members,
 };
 
 function App() {
@@ -38,11 +60,27 @@ function App() {
     <div className="flex min-h-svh flex-col">
       <SiteHeader />
       <main id="main" className="flex-1">
-        {proj ? <ProjectDetail key={path} p={proj} /> : <Page key={path} />}
+        {proj ? (
+          <ProjectDetail key={path} p={proj} />
+        ) : APP[path] ? (
+          <AppFrame>
+            <AppPage path={path} />
+          </AppFrame>
+        ) : (
+          <Page key={path} />
+        )}
       </main>
       <SiteFooter />
+      <Intro />
+      <ToastHost />
     </div>
   );
 }
 
+function AppPage({ path }: { path: string }) {
+  const P = APP[path];
+  return <P key={path} />;
+}
+
+runIntroGate();
 createRoot(document.getElementById("root")!).render(<App />);

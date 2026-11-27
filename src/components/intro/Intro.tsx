@@ -19,6 +19,15 @@ export const INTRO_KEY = "mathletes:intro";
 // Runs in <head> before first paint.
 export const INTRO_SCRIPT = `(function(){try{var d=document.documentElement;if(sessionStorage.getItem("${INTRO_KEY}"))return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.setAttribute("data-intro","")}catch(e){}})();`;
 
+/** Same check as INTRO_SCRIPT, for bundles that have no <head> (the static preview). */
+export function runIntroGate() {
+  try {
+    if (sessionStorage.getItem(INTRO_KEY)) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    document.documentElement.setAttribute("data-intro", "");
+  } catch {}
+}
+
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const EASE_INOUT = [0.65, 0, 0.35, 1] as const;
 const WORD = "Mathletes";
