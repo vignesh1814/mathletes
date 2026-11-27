@@ -81,7 +81,7 @@ export function HeroFigure() {
   return (
     <figure
       data-look={shownLook}
-      className="group/fig relative flex h-full w-full flex-col border border-[var(--line)] bg-[var(--figure)]"
+      className="group/fig relative flex h-full w-full flex-col border-y border-[var(--line)] bg-[var(--figure)] lg:border-y-0 lg:border-l"
     >
       <figcaption className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-3 py-1.5 font-mono text-[11px] text-[var(--muted)]">
         <span className="truncate">
@@ -116,7 +116,7 @@ export function HeroFigure() {
             alt="The club logo rendered as a lit 3D surface"
             fill
             priority
-            sizes="(min-width: 1024px) 55vw, 100vw"
+            sizes="(min-width: 1024px) 50vw, 100vw"
             className={`object-contain transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
             draggable={false}
           />

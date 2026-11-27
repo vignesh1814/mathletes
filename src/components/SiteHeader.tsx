@@ -17,7 +17,7 @@ const NAV = [
 
 function Mark() {
   return (
-    <span aria-hidden className="grid h-[22px] w-[22px] grid-cols-2 grid-rows-2 gap-[2px] overflow-hidden rounded-[6px]">
+    <span aria-hidden data-brand-mark className="grid h-[22px] w-[22px] grid-cols-2 grid-rows-2 gap-[2px] overflow-hidden rounded-[6px]">
       <span className="bg-[var(--p-indigo)]" />
       <span className="bg-[var(--p-teal)]" />
       <span className="bg-[var(--p-blue)]" />
@@ -33,7 +33,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 bg-[var(--ink)]">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5 rounded-md" aria-label="Mathletes home">
+        <Link href="/" data-brand className="flex items-center gap-2.5 rounded-md" aria-label="Mathletes home">
           <Mark />
           <span className="text-[16px] font-[650] tracking-[-0.02em]">Mathletes</span>
         </Link>

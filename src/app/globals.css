@@ -197,3 +197,36 @@ body {
   .reveal:not([data-in]) { opacity: 0; transform: translateY(12px); }
   .reveal { transition: opacity 500ms cubic-bezier(.22, 1, .36, 1), transform 500ms cubic-bezier(.22, 1, .36, 1); }
 }
+
+/* ---------- first-visit intro (components/intro/Intro.tsx) ---------- */
+.intro { display: none; }
+html[data-intro] .intro {
+  --k: 3;
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ink);
+  /* failsafe: never trap the page if the script dies */
+  animation: intro-failsafe 0s linear 6s forwards;
+}
+@media (min-width: 768px) { html[data-intro] .intro { --k: 5; } }
+@keyframes intro-failsafe { to { visibility: hidden; } }
+html[data-intro] { overflow: hidden; }
+html[data-intro][data-intro-reveal] { overflow: auto; }
+.intro-lockup { display: flex; align-items: center; gap: calc(var(--k) * 10px); transform-origin: 0 0; will-change: transform; }
+.intro-mark {
+  display: grid; grid-template: 1fr 1fr / 1fr 1fr;
+  width: calc(var(--k) * 22px); height: calc(var(--k) * 22px); gap: calc(var(--k) * 2px);
+}
+.intro-q-tl { border-top-left-radius: calc(var(--k) * 6px); }
+.intro-q-tr { border-top-right-radius: calc(var(--k) * 6px); }
+.intro-q-bl { border-bottom-left-radius: calc(var(--k) * 6px); }
+.intro-q-br { border-bottom-right-radius: calc(var(--k) * 6px); }
+.intro-word {
+  display: flex; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em;
+  font-size: calc(var(--k) * 16px); font-weight: 650; line-height: 1; letter-spacing: -0.02em;
+}
+/* the real header logo waits under the flying one */
+html[data-intro] [data-brand] { opacity: 0; }
+/* page content that rises in as the intro lifts */
+html[data-intro]:not([data-intro-reveal]) .intro-rise { opacity: 0; transform: translateY(14px); }
+html[data-intro] .intro-rise { transition: opacity 700ms cubic-bezier(.22,1,.36,1), transform 700ms cubic-bezier(.22,1,.36,1); }

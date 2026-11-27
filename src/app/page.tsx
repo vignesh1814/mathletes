@@ -23,19 +23,22 @@ export default function Home() {
       <HeroScroll targetId="hero" />
       {/* landing layer: MATLAB figure */}
       <section id="hero" className="relative">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-8 px-4 pb-10 pt-10 sm:px-8 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-12 lg:gap-0 lg:pt-12">
-          <div className="relative z-10 flex flex-col justify-between lg:col-span-5 lg:pr-6">
+        <div className="grid grid-cols-1 lg:min-h-[calc(100svh-66px)] lg:grid-cols-2">
+          {/* left half: copy, aligned to the 1200px content column */}
+          <div className="relative z-10 flex flex-col justify-between px-4 pb-8 pt-12 sm:px-8 lg:ml-auto lg:w-full lg:max-w-[600px] lg:pb-10 lg:pr-10 lg:pt-16">
             <div>
-              <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--muted)]">
+              <p className="intro-rise font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--muted)]" style={{ transitionDelay: "60ms" }}>
                 MATLAB Student Ambassador club
                 <span className="mx-2 text-[var(--line-strong)]">/</span>
                 {college.short}
               </p>
-              <h1 className="t-hero mt-6">Mathletes</h1>
-              <p className="mt-6 max-w-[30rem] text-[17px] leading-[1.55] text-[var(--fg-2)]">
+              <h1 className="t-hero intro-rise mt-6" style={{ transitionDelay: "120ms" }}>
+                Mathletes
+              </h1>
+              <p className="intro-rise mt-6 max-w-[30rem] text-[17px] leading-[1.55] text-[var(--fg-2)]" style={{ transitionDelay: "200ms" }}>
                 We learn MATLAB by using it. Workshops, member projects and contests, run by students for any branch and any year.
               </p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
+              <div className="intro-rise mt-9 flex flex-wrap items-center gap-3" style={{ transitionDelay: "280ms" }}>
                 <ButtonLink href="/join" arrow>
                   Join Mathletes
                 </ButtonLink>
@@ -44,12 +47,13 @@ export default function Home() {
                 </ButtonLink>
               </div>
             </div>
-            <dl className="mt-12 hidden max-w-[26rem] border-t border-[var(--line)] pt-4 font-mono text-[12px] leading-[1.6] text-[var(--muted)] lg:block">
+            <dl className="intro-rise mt-12 hidden max-w-[26rem] border-t border-[var(--line)] pt-4 font-mono text-[12px] leading-[1.6] text-[var(--muted)] lg:block" style={{ transitionDelay: "360ms" }}>
               <dt className="text-[var(--fg)]">Fig. 1</dt>
               <dd>The first eigenfunction of the L-shaped membrane, the surface behind the MathWorks logo. Hover it for values, drag to turn it, scroll to flatten it.</dd>
             </dl>
           </div>
-          <div className="relative aspect-[1/1.02] w-full lg:col-span-7 lg:aspect-auto">
+          {/* right half: the figure, full bleed to the viewport edge */}
+          <div className="relative aspect-square w-full lg:aspect-auto">
             <HeroFigure />
           </div>
         </div>
