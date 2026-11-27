@@ -137,7 +137,7 @@ export function HeroFigure() {
             {env?.touch ? "tap the surface" : "hover to plot it, drag to turn"}
           </p>
         </div>
-        <div className="flex w-11 shrink-0 py-8 pr-2 transition-opacity duration-700 group-data-[look=logo]/fig:opacity-0 sm:w-16 sm:py-10 sm:pr-3">
+        <div className="flex w-12 shrink-0 py-8 pr-1 transition-opacity duration-700 group-data-[look=logo]/fig:opacity-0 sm:w-16 sm:py-10 sm:pr-3">
           <Colorbar max={1} />
         </div>
       </div>
