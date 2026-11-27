@@ -4,9 +4,10 @@ import { useState } from "react";
 import { EventRowClient } from "./EventRowClient";
 import { Empty } from "@/components/site/PageHeader";
 import { PillNav } from "@/components/ui/PillNav";
-import type { ClubEvent } from "@/content/site";
+import type { ClubEvent, Puzzle } from "@/content/site";
+import { Puzzles } from "@/components/events/Puzzles";
 
-export function EventTabs({ upcoming, past }: { upcoming: ClubEvent[]; past: ClubEvent[] }) {
+export function EventTabs({ upcoming, past, puzzles }: { upcoming: ClubEvent[]; past: ClubEvent[]; puzzles: Puzzle[] }) {
   const [tab, setTab] = useState("upcoming");
   const list = tab === "upcoming" ? upcoming : tab === "past" ? past : [];
   return (
@@ -23,9 +24,7 @@ export function EventTabs({ upcoming, past }: { upcoming: ClubEvent[]; past: Clu
       />
       <div className="mt-6">
         {tab === "puzzles" ? (
-          <Empty title="Weekly puzzles start with the member area">
-            A short MATLAB problem every week, Cody style. Solutions are checked automatically once members can sign in.
-          </Empty>
+          <Puzzles items={puzzles} />
         ) : list.length ? (
           <ul className="grid gap-2">
             {list.map((e) => (

@@ -10,6 +10,7 @@ const sharp = require("sharp");
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
   await page.goto(url, { waitUntil: "networkidle" });
+  await page.addStyleTag({ content: "figure p { visibility: hidden !important }" });
   await page.waitForSelector("figure canvas");
   await page.waitForTimeout(2500);
   const area = page.locator("figure canvas").first();

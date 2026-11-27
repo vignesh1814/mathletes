@@ -7,8 +7,8 @@ import { useEffect, useRef } from "react";
  * The hidden state and the transition live in CSS (.reveal), so server and client markup
  * match and reduced motion simply shows everything.
  */
-export function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  const elRef = useRef<HTMLDivElement>(null);
+export function Reveal({ children, className, delay = 0, as: As = "div" }: { children: React.ReactNode; className?: string; delay?: number; as?: "div" | "li" }) {
+  const elRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = elRef.current;
     if (!el) return;
@@ -25,8 +25,8 @@ export function Reveal({ children, className, delay = 0 }: { children: React.Rea
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={elRef} className={`reveal ${className ?? ""}`} style={delay ? { transitionDelay: `${delay}s` } : undefined}>
+    <As ref={elRef as never} className={`reveal ${className ?? ""}`} style={delay ? { transitionDelay: `${delay}s` } : undefined}>
       {children}
-    </div>
+    </As>
   );
 }

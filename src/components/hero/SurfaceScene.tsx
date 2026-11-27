@@ -478,7 +478,8 @@ function FitCamera() {
     camera.position.setLength(d);
     // nudge the frame right so the vertical axis labels on the left have room
     const cam = camera as THREE.PerspectiveCamera;
-    cam.setViewOffset(size.width, size.height, -size.width * 0.045, 0, size.width, size.height);
+    // ...and lift it a little: the empty top of the axes box otherwise pushes the surface low
+    cam.setViewOffset(size.width, size.height, -size.width * 0.045, narrow ? 0 : size.height * 0.06, size.width, size.height);
     cam.updateProjectionMatrix();
   }, [camera, size.width, size.height]);
   return null;

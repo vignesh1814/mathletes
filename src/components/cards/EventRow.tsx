@@ -3,6 +3,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Spotlight } from "@/components/ui/Spotlight";
 import { Tag } from "@/components/ui/Tag";
 import { RsvpButton } from "@/components/events/RsvpButton";
+import { AddToCalendar } from "@/components/events/AddToCalendar";
 import type { ClubEvent } from "@/content/site";
 
 const TZ = "Asia/Kolkata";
@@ -47,7 +48,12 @@ export function EventRow({ e, past = false, detail = false }: { e: ClubEvent; pa
             Details
           </ButtonLink>
         ) : (
-          <RsvpButton slug={e.slug} title={e.title} />
+          <span className="flex items-center gap-1.5">
+            <span className="hidden sm:inline-flex">
+              <AddToCalendar e={e} compact />
+            </span>
+            <RsvpButton slug={e.slug} title={e.title} />
+          </span>
         ))}
     </Spotlight>
   );

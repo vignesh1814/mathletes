@@ -225,3 +225,44 @@ export const joinSteps = [
   { title: "Finish MATLAB Onramp", text: "It is free and self-paced. Send the certificate link with your form or bring it to the first session." },
   { title: "Come to a session", text: "Core members confirm you after your first session, and your profile goes live once you agree to show it." },
 ];
+
+export type Puzzle = {
+  id: string;
+  week: string;
+  title: string;
+  prompt: string;
+  code?: string;
+  hint: string;
+  /** sha-256 of "mathletes:" + the answer, so the answer is not sitting in the page source */
+  answerHash: string;
+};
+
+export const puzzles: Puzzle[] = [
+  {
+    id: "magic-eig",
+    week: "Week 1",
+    title: "The loudest eigenvalue",
+    prompt: "Build a 4-by-4 magic square and find its largest eigenvalue. Enter the number.",
+    code: "A = magic(4);\nmax(eig(A))",
+    hint: "Every row of a magic square sums to the same value. What does that make the vector of ones?",
+    answerHash: "db26de4b12a273dca279752b67fa91f9f467ed46d77ee8003f3e109be63fb6cd",
+  },
+  {
+    id: "prime-sum",
+    week: "Week 2",
+    title: "Primes under a thousand",
+    prompt: "Add up every prime number below 1000. One line of MATLAB is enough.",
+    code: "sum(primes(1000))",
+    hint: "primes(n) returns all primes less than or equal to n.",
+    answerHash: "eb428b6ecbde6963f368ca56fef83078f6bc61f235aea3a8d8be45327f58670d",
+  },
+  {
+    id: "factorial-zeros",
+    week: "Week 3",
+    title: "Zeros at the end of 100!",
+    prompt: "How many zeros does 100 factorial end with? factorial(100) in double precision will not tell you directly, so think, or use sym.",
+    code: "s = char(factorial(sym(100)));\nnumel(s) - numel(strip(s, 'right', '0'))",
+    hint: "Each trailing zero needs a factor of 10, and 5s are rarer than 2s.",
+    answerHash: "fbfd7845c606351865927ebef7f3f58ecb1dda81c8bd717235395719e30059ec",
+  },
+];
